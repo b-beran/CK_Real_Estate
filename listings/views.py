@@ -1,3 +1,10 @@
 from django.shortcuts import render
+from .models import Property
 
-# Create your views here.
+
+def home(request):
+
+
+    return render(request, 'listings/home.html', {
+
+    })

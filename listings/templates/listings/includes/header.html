@@ -1,0 +1,40 @@
+{% load static %}
+
+<header class="site-header">
+
+    <a href="{% url 'home' %}" class="logo-link">
+        <img src="{% static 'listings/images/logo.png' %}"
+             alt="CK Real Estate"
+             class="site-logo">
+    </a>
+
+    <h1 class="header-title">
+        CK Real Estate - Find Your Perfect Home
+    </h1>
+
+    <div class="header-user">
+
+        {% if user.is_authenticated %}
+
+            <span class="welcome-text">
+                Welcome, {{ user.first_name|default:user.username }}
+            </span>
+
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="signin-btn">
+                    Logout
+                </button>
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'login' %}" class="signin-btn">
+                Sign In
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</header>
