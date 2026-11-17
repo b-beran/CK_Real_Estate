@@ -1,5 +1,6 @@
-from django.urls import path
 from django.contrib.auth import views as auth_views
+from listings.views import property_list
+from django.urls import path
 from . import views
 
 urlpatterns = [
@@ -18,6 +19,5 @@ urlpatterns = [
         auth_views.LogoutView.as_view(),
         name='logout'
     ),
-
-   
+    path('listings/', views.property_list, name='property_list'),
 ]
