@@ -1,0 +1,60 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}Manage Properties | CK Real Estate{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h2 class="text-center mb-5">
+        Welcome, Carlos
+    </h2>
+
+    <div class="mt-4">
+        <a href="{% url 'add_listing' %}" class="btn btn-warning">
+            Add Listing
+        </a>
+    </div>
+
+    <div class="mt-5">
+        <h3 class="h5 mb-3">Manage Existing Listings</h3>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Property Address</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for property in properties %}
+                    <tr>
+                        <td>{{ property.property_address }}</td>
+                        <td>${{ property.property_price|floatformat:0 }}</td>
+                        <td>{{ property.property_status.property_status_name }}</td>
+                        <td>
+                            <a href="{% url 'update_listing' property.property_id %}"
+                                class="btn btn-sm btn-outline-primary">
+                                Edit Listing
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            No listings available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

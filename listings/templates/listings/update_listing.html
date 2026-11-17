@@ -1,0 +1,29 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}Update Listing | CK Real Estate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <h2 class="text-center mb-4">Update Listing</h2>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <form method="post">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-warning px-5">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}
