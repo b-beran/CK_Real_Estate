@@ -1,10 +1,14 @@
 <nav class="sidebar">
 
+    <a href="{% url 'manage_listings' %}" class="sidebar-link">
+        Add or Update Properties
+    </a>
+
     <a href="#" class="sidebar-link">
         Search for Homes
     </a>
 
-    <a href="#" class="sidebar-link">
+    <a href="{% url 'property_list' %}" class="sidebar-link">
         Houses for Sale
     </a>
 
