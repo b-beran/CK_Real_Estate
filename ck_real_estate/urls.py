@@ -14,17 +14,12 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from listings.views import home, property_list, add_listing, manage_properties, property_photo, update_listing
+from listings.views import home
 from django.urls import path, include
 from django.contrib import admin
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home, name='home'),
-    path('', include('listings.urls')),
-    path('add-listing/', add_listing, name='add_listing'),
-    path('manage-properties/', manage_properties, name='manage_properties'),
-    path('property-photos/<int:photo_id>/', property_photo, name='property_photo'),
-    path('update-listing/<int:property_id>/', update_listing, name='update_listing'),
-
+    path('listings/', include('listings.urls')),
 ]

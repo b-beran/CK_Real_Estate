@@ -126,13 +126,13 @@ def property_photo(request, photo_id):
     )
 
 @staff_member_required
-def manage_properties(request):
+def manage_listings(request):
     properties = (
         Property.objects
         .select_related('property_status')
         .order_by('-property_listed_date')
     )
 
-    return render(request, 'listings/manage_properties.html', {
+    return render(request, 'listings/manage_listings.html', {
         'properties': properties
     })
