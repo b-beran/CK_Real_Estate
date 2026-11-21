@@ -1,4 +1,4 @@
-from .models import Property
+from .models import Property, Profile
 from django import forms
 
 class PropertyForm(forms.ModelForm):
@@ -102,3 +102,54 @@ class PropertyPhotoUploadForm(forms.Form):
                 )
 
         return photos
+
+class ProfileEditForm(forms.ModelForm):
+    portrait_upload = forms.ImageField(
+        required=False,
+        label="Upload New Photograph"
+    )
+    class Meta:
+        model = Profile
+
+        fields = [
+            'profile_first_name',
+            'profile_last_name',
+            'profile_biography',
+            'profile_office_address',
+            'profile_phone',
+            'profile_email',
+            'profile_website_url',
+        ]
+
+        labels = {
+            'profile_first_name': 'First Name',
+            'profile_last_name': 'Last Name',
+            'profile_biography': 'Biography',
+            'profile_office_address': 'Office Address',
+            'profile_phone': 'Phone Number',
+            'profile_email': 'Email Address',
+            'profile_website_url': 'Website URL',
+        }
+
+        widgets = {
+            'profile_biography': forms.Textarea(attrs={
+                'rows': 5,
+                'class': 'form-control'
+            }),
+        }
+
+    def save(self, commit=True):
+        profile = super().save(commit=False)
+
+        uploaded_image = self.cleaned_data.get('portrait_upload')
+
+        if uploaded_image:
+            profile.profile_portrait_image = uploaded_image.read()
+
+        if commit:
+            profile.save()
+            self.save_m2m()
+
+        return profile
+
+

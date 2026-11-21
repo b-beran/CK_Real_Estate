@@ -108,93 +108,6 @@ body {
 }
 
 
-/* House image */
-
-.homepage-banner {
-    height: 475px;
-    background-image: url("../images/homepage_home.jpg");
-    background-size: cover;
-    background-position: center;
-}
-
-
-/* Property information */
-
-.property-information {
-    display: grid;
-    grid-template-columns: 1.25fr 1.25fr 0.9fr;
-    gap: 25px;
-    padding: 30px 16px;
-    align-items: start;
-}
-
-
-/* Price, Address, Status */
-
-.property-summary {
-    background-color: #dce3da;
-    text-align: center;
-    padding: 18px;
-    min-height: 155px;
-}
-
-.property-summary p {
-    margin-bottom: 18px;
-    font-size: 20px;
-}
-
-
-/* Description */
-
-.property-description {
-    padding-top: 15px;
-}
-
-.property-description h3 {
-    font-size: 17px;
-    font-weight: bold;
-    margin-bottom: 4px;
-}
-
-.property-description p {
-    font-size: 16px;
-    line-height: 1.4;
-}
-
-
-/* Action buttons */
-
-.property-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    align-items: stretch;
-}
-
-.property-actions h3 {
-    text-align: center;
-    font-size: 17px;
-    font-weight: bold;
-    margin: 0;
-}
-
-.property-btn {
-    background-color: #d7b477;
-    color: #65796e;
-    padding: 13px 12px;
-    border-radius: 12px;
-    text-align: center;
-    text-decoration: none;
-    font-weight: bold;
-    font-size: 15px;
-}
-
-.property-btn:hover {
-    background-color: #c8a361;
-    color: #304739;
-}
-
-
 /* Responsive layout */
 
 @media (max-width: 900px) {
@@ -208,14 +121,6 @@ body {
 
     .sidebar {
         width: 180px;
-    }
-
-    .homepage-banner {
-        height: 320px;
-    }
-
-    .property-information {
-        grid-template-columns: 1fr;
     }
 }
 
@@ -250,10 +155,6 @@ body {
     .featured-heading {
         padding: 12px;
     }
-
-    .homepage-banner {
-        height: 220px;
-    }
 }
 .header-user {
     margin-left: auto;
@@ -268,9 +169,128 @@ body {
     margin: 0;
 }
 
-.welcome-text {
-    color: white;
-    font-size: 14px;
+/* Logged-in account name */
+.user-name {
+    display: inline-block;
+    min-width: 120px;
+    text-align: center;
+}
+
+/* Logout button in admin sidebar */
+.sidebar-logout-form {
+    margin: 0;
+}
+
+.sidebar-logout {
+    width: 100%;
+    border: none;
+    border-bottom: 2px solid #d5d0c7;
+    background-color: transparent;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.sidebar-logout:hover {
+    background-color: #e7e4dc;
+    color: #304739;
+}
+
+/* Login Page */
+
+.login-card {
+    background-color: #f4f0e8;
+    border-radius: 10px;
+}
+
+.login-title {
+    color: #304739;
+    font-weight: bold;
+}
+
+.login-card .form-label {
+    color: #65796e;
+    font-weight: bold;
+}
+
+.login-card .form-control {
+    background-color: #ffffff;
+    border: 1px solid #d5d0c7;
+    color: #304739;
+}
+
+.login-card .form-control:focus {
+    border-color: #d7b477;
+    box-shadow: 0 0 0 0.2rem rgba(215, 180, 119, 0.25);
+}
+
+.login-button {
+    background-color: #d7b477;
+    color: #304739;
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-weight: bold;
+}
+
+.login-button:hover,
+.login-button:focus {
+    background-color: #c8a361;
+    color: #304739;
+}
+
+.login-back-link {
+    color: #304739;
+    text-decoration: none;
     font-weight: 500;
-    white-space: nowrap;
+}
+
+.login-back-link:hover {
+    color: #65796e;
+    text-decoration: underline;
+}
+
+/* Realtor Profile Page */
+
+.realtor-photo {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+}
+
+.realtor-biography {
+    max-width: 320px;
+    line-height: 1.4;
+}
+
+.realtor-email-box {
+    max-width: 320px;
+    border-color: #d5d0c7 !important;
+}
+
+.realtor-contact-box {
+    max-width: 260px;
+    background-color: #e7e4dc;
+    margin-left: 30px;
+    padding: 12px !important;
+    line-height: 1.2;
+}
+
+.realtor-contact-box p {
+    margin-bottom: 4px !important;
+}
+
+.realtor-contact-box .fw-bold {
+    margin-top: 8px;
+}
+
+.realtor-send-btn {
+    background-color: #d7b477;
+    color: #304739;
+    border: none;
+}
+
+.realtor-send-btn:hover {
+    background-color: #c8a361;
+    color: #304739;
 }

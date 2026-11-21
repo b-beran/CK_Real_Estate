@@ -1,23 +1,53 @@
 <nav class="sidebar">
 
-    <a href="{% url 'manage_listings' %}" class="sidebar-link">
-        Add or Update Properties
-    </a>
+    {% if user.is_authenticated and user.is_staff %}
 
-    <a href="#" class="sidebar-link">
-        Search for Homes
-    </a>
+        <!-- Admin Menu -->
 
-    <a href="{% url 'property_list' %}" class="sidebar-link">
-        Houses for Sale
-    </a>
+        <a href="{% url 'add_listing' %}" class="sidebar-link">
+            Add Properties
+        </a>
 
-    <a href="#" class="sidebar-link">
-        Meet the Realtor
-    </a>
+        <a href="{% url 'manage_listings' %}" class="sidebar-link">
+            Modify Listings
+        </a>
 
-    <a href="#" class="sidebar-link">
-        Events in the Omaha Area
-    </a>
+        <a href="{% url 'edit_realtor_profile' %}" class="sidebar-link">
+            Edit Realtor Profile
+        </a>
+
+        <a href="#" class="sidebar-link">
+            Reports
+        </a>
+
+        <form method="post" action="{% url 'logout' %}"
+              class="sidebar-logout-form">
+            {% csrf_token %}
+            <button type="submit" class="sidebar-link sidebar-logout">
+                Logout
+            </button>
+        </form>
+
+    {% else %}
+
+        <!-- Visitor Menu -->
+
+        <a href="#" class="sidebar-link">
+            Search for Homes
+        </a>
+
+        <a href="#" class="sidebar-link">
+            Houses for Sale
+        </a>
+
+        <a href="{% url 'realtor_profile' %}" class="sidebar-link">
+            Meet the Realtor
+        </a>>
+
+        <a href="#" class="sidebar-link">
+            Events in the Omaha Area
+        </a>
+
+    {% endif %}
 
 </nav>

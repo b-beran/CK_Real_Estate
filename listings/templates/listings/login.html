@@ -1,21 +1,18 @@
 
 {% extends 'listings/base.html' %}
 
-{% block title %}Login | CK Real Estate{% endblock %}
+{% block title %}Sign In - CK Real Estate{% endblock %}
 
 {% block content %}
 
 <div class="container py-5">
-
     <div class="row justify-content-center">
-
         <div class="col-md-6 col-lg-5">
 
-            <div class="card shadow-sm border-0">
-
+            <div class="card shadow-sm border-0 login-card">
                 <div class="card-body p-4">
 
-                    <h3 class="text-center mb-4">
+                    <h3 class="text-center mb-4 login-title">
                         Sign In
                     </h3>
 
@@ -38,6 +35,8 @@
                                    name="username"
                                    id="username"
                                    class="form-control"
+                                   value="{{ form.username.value|default_if_none:'' }}"
+                                   autocomplete="username"
                                    required>
                         </div>
 
@@ -51,30 +50,29 @@
                                    name="password"
                                    id="password"
                                    class="form-control"
+                                   autocomplete="current-password"
                                    required>
                         </div>
 
                         <button type="submit"
-                                class="btn btn-success w-100">
+                                class="btn login-button w-100">
                             Sign In
                         </button>
 
                     </form>
 
                     <div class="text-center mt-3">
-                        <a href="{% url 'home' %}">
+                        <a href="{% url 'home' %}"
+                           class="login-back-link">
                             Back to Home
                         </a>
                     </div>
 
                 </div>
-
             </div>
 
         </div>
-
     </div>
-
 </div>
 
 {% endblock %}
