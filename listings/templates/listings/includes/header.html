@@ -16,16 +16,9 @@
 
         {% if user.is_authenticated %}
 
-            <span class="welcome-text">
-                Welcome, {{ user.first_name|default:user.username }}
+            <span class="signin-btn user-name">
+                {{ user.first_name|default:user.username }}
             </span>
-
-            <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="signin-btn">
-                    Logout
-                </button>
-            </form>
 
         {% else %}
 

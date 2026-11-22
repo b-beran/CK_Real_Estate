@@ -58,8 +58,29 @@ Run the Django management commands to safely apply database migrations:
 ```bash
 python manage.py migrate
 ```
+### 6. Load Sample Data
 
-### 6. Create an Administrative Superuser
+Populate the CK Real Estate database with sample data:
+
+```bash
+python manage.py seed_data
+```
+
+This command runs the custom Django management command located at `listings/management/commands/seed_data.py`.
+
+#### Reset Sample Data (Optional)
+
+To delete existing application data and reload fresh sample data, run:
+
+```bash
+python manage.py seed_data --reset
+```
+
+**Warning:** If the reset option is configured to clear all CK Real Estate application tables, this command will delete all existing records in those tables, including records added or modified by users. Use this command only when you want to reset the application data.
+
+**Note:** The `--reset` option must be supported by `seed_data.py`. Check the command implementation before running it.
+
+### 7. Create an Administrative Superuser
 Generate an admin account to access the built-in [Django Admin dashboard](http://127.0.0.1/admin):
 ```bash
 python manage.py createsuperuser
@@ -84,5 +105,8 @@ Once the server starts, navigate to **http://127.0.0.1/** in your web browser to
 | **Start Server** | `python manage.py runserver` | Launches local development server |
 | **Make Migrations** | `python manage.py makemigrations` | Generates new migration files based on model changes |
 | **Migrate** | `python manage.py migrate` | Updates the database schema |
+| **Load Sample Data** | `python manage.py seed_data` | Populates the database with sample application data |
+| **Reset Sample Data** | `python manage.py seed_data --reset` | Resets and reloads application data, if supported |
+| **Create Superuser** | `python manage.py createsuperuser` | Creates a Django administrator account |
 | **Run Tests** | `python manage.py test` | Runs the internal test suite |
 | **Shell Access** | `python manage.py shell` | Opens an interactive Python shell within your app context |

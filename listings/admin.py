@@ -1,5 +1,6 @@
 
 from django.contrib import admin
+from django import forms
 from .models import (
     Profile,
     PropertyType,
@@ -16,7 +17,6 @@ from .models import (
 )
 
 # Register all models
-admin.site.register(Profile)
 admin.site.register(PropertyType)
 admin.site.register(Neighborhood)
 admin.site.register(PropertyStatus)
@@ -28,4 +28,30 @@ admin.site.register(PriceRange)
 admin.site.register(SearchLog)
 admin.site.register(ResourceCategory)
 admin.site.register(LocalResource)
+
+class ProfileAdminForm(forms.ModelForm):
+    portrait_upload = forms.ImageField(
+        required=False,
+        label="Upload Realtor Photograph"
+    )
+
+    class Meta:
+        model = Profile
+        exclude = ["profile_portrait_image"]
+
+    def save(self, commit=True):
+        profile = super().save(commit=False)
+
+        uploaded_image = self.cleaned_data.get("portrait_upload")
+
+        if uploaded_image:
+            profile.profile_portrait_image = uploaded_image.read()
+
+        if commit:
+            profile.save()
+
+        return profile
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    form = ProfileAdminForm
 
