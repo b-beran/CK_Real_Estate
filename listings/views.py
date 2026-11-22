@@ -4,8 +4,10 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .forms import PropertyPhotoUploadForm, PropertyForm, ProfileEditForm
 from django.http import HttpResponse, Http404
 from PIL import Image, UnidentifiedImageError
-from .models import PropertyPhoto, Property, Profile
+from .models import PriceRange, PropertyPhoto, Property, Profile, PropertyFeature
+from django.views.decorators.http import require_POST
 from django.contrib import messages
+from django.utils import timezone
 from django.db import transaction
 import warnings
 import io
@@ -27,9 +29,57 @@ def property_list(request):
         )
         .order_by('-property_listed_date')
     )
+    price_ranges = PriceRange.objects.all().order_by(
+        'price_range_minimum'
+    )
+
+    selected_price_range = request.GET.get('price_range', '')
+
+    if selected_price_range:
+        price_range = PriceRange.objects.filter(
+            price_range_id=selected_price_range
+        ).first() if selected_price_range.isdigit() else None
+
+        if price_range:
+            properties = properties.filter(
+                property_price__gte=price_range.price_range_minimum,
+                property_price__lte=price_range.price_range_maximum
+            )
 
     return render(request, 'listings/property_list.html', {
-        'properties': properties
+        'properties': properties,
+        'price_ranges': price_ranges,
+        'selected_price_range': selected_price_range
+    })
+
+def property_detail(request, property_id):
+    property = get_object_or_404(
+        Property.objects
+        .filter(property_removed_date__isnull=True)
+        .select_related(
+            'property_type',
+            'neighborhood',
+            'property_status'
+        )
+        .prefetch_related('photos'),
+        property_id=property_id
+    )
+
+    photos = property.photos.all().order_by(
+        'property_photo_order',
+        'property_photo_id'
+    )
+
+    features = PropertyFeature.objects.filter(
+        property=property
+    ).select_related('feature').order_by(
+        'feature__feature_name'
+    )
+
+    return render(request, 'listings/property_detail.html', {
+        'property': property,
+        'photos': photos,
+        'features': features
     })
 
 @staff_member_required
@@ -46,6 +96,24 @@ def add_listing(request):
 
             with transaction.atomic():
                 property = form.save()
+
+                # Only one property can be featured at a time
+                if property.property_is_featured:
+                 Property.objects.filter(
+                    property_is_featured=True
+                ).exclude(
+                    pk=property.pk
+                ).update(
+                    property_is_featured=False
+                )
+
+                 # Save selected property features
+                for feature in form.cleaned_data['features']:
+                    PropertyFeature.objects.create(
+                        property=property,
+                        feature=feature,
+                        property_feature_value='Yes'
+                    )
 
                 for index, photo in enumerate(photos, start=1):
                     PropertyPhoto.objects.create(
@@ -75,7 +143,41 @@ def update_listing(request, property_id):
         form = PropertyForm(request.POST, instance=property)
 
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                property = form.save()
+
+                # Only one property can be featured at a time
+                if property.property_is_featured:
+                    Property.objects.filter(
+                        property_is_featured=True
+                    ).exclude(
+                        pk=property.pk
+                    ).update(
+                        property_is_featured=False
+                    )
+
+                selected_features = form.cleaned_data['features']
+                selected_ids = [
+                    feature.pk for feature in selected_features
+                ]
+
+                # Remove features that were unchecked
+                PropertyFeature.objects.filter(
+                    property=property
+                ).exclude(
+                    feature_id__in=selected_ids
+                ).delete()
+
+                # Add newly selected features
+                for feature in selected_features:
+                    PropertyFeature.objects.get_or_create(
+                        property=property,
+                        feature=feature,
+                        defaults={
+                            'property_feature_value': 'Yes'
+                        }
+                    )
+
             return redirect('manage_listings')
     else:
         form = PropertyForm(instance=property)
@@ -84,6 +186,25 @@ def update_listing(request, property_id):
         'form': form,
         'property': property
     })
+
+@staff_member_required
+@require_POST
+def remove_listing(request, property_id):
+    property = get_object_or_404(
+        Property,
+        property_id=property_id,
+        property_removed_date__isnull=True
+    )
+
+    property.property_removed_date = timezone.localdate()
+    property.property_is_featured = False
+
+    property.save(update_fields=[
+        'property_removed_date',
+        'property_is_featured'
+    ])
+
+    return redirect('manage_listings')
 
 def property_photo(request, photo_id):
     photo = get_object_or_404(
@@ -133,11 +254,13 @@ def manage_listings(request):
         Property.objects
         .select_related('property_status')
         .order_by('-property_listed_date')
+        .filter(property_removed_date__isnull=True)
     )
 
     return render(request, 'listings/manage_listings.html', {
         'properties': properties
     })
+
 def realtor_profile(request):
     profile = Profile.objects.filter(
         profile_first_name="Carlos",

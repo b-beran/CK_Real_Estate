@@ -102,6 +102,33 @@
                         {{ form.property_garage_spaces.errors }}
                     </div>
 
+                    <!-- Property Features -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">
+                            Property Features
+                        </label>
+
+                        <div class="row g-2">
+                            {% for checkbox in form.features %}
+                            <div class="col-md-4 col-sm-6">
+                                <div class="form-check">
+                                    {{ checkbox.tag }}
+                                    <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                        {{ checkbox.choice_label }}
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        {% if form.features.errors %}
+                        <div class="text-danger small mt-2">
+                            {{ form.features.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+
                     <!-- Listed Date -->
                     <div class="col-md-6">
                         <label class="form-label fw-semibold" for="{{ form.property_listed_date.id_for_label }}">
@@ -129,11 +156,11 @@
                         </label>
 
                         <input type="file" name="photos" id="id_photos" class="form-control"
-                            accept="image/jpeg,image/png,image/webp" multiple>
+                            accept="image/jpeg,image/png,image/webp" multiple required>
 
                         <div class="form-text">
-                            Select up to 10 photos (JPEG, PNG, or WebP).
-                            Maximum 5 MB per photo.
+                            Upload at least 4 photos and up to 10 photos
+                            (JPEG, PNG, or WebP). Maximum 5 MB per photo.
                         </div>
 
                         {% if photo_form.photos.errors %}

@@ -1,0 +1,112 @@
+{% extends 'listings/base.html' %}
+{% load humanize %}
+
+{% block title %}{{ property.property_address }} | CK Real Estate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <a href="{% url 'property_list' %}" class="text-decoration-none mb-4 d-inline-block">
+        &larr; Back to Houses for Sale
+    </a>
+
+    <h2 class="mb-2">{{ property.property_address }}</h2>
+
+    <p class="fs-3 fw-bold text-success mb-3">
+        ${{ property.property_price|floatformat:0|intcomma }}
+    </p>
+
+    <!-- Property Status -->
+    <div class="mb-4">
+        {% with status=property.property_status.property_status_name %}
+        {% if status == "Available" %}
+        <span class="badge bg-success">Available</span>
+        {% elif status == "Pending" %}
+        <span class="badge bg-warning text-dark">Pending</span>
+        {% elif status == "Sold" %}
+        <span class="badge bg-secondary">Sold</span>
+        {% else %}
+        <span class="badge bg-secondary">{{ status }}</span>
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Property Photos -->
+    <div class="row g-3 mb-4">
+        {% for photo in photos %}
+        <div class="col-md-6">
+            <img src="{% url 'property_photo' photo.property_photo_id %}"
+                alt="Photo {{ forloop.counter }} of {{ property.property_address }}"
+                class="img-fluid rounded shadow-sm w-100" style="height: 300px; object-fit: cover;">
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="bg-light text-muted text-center p-5 rounded">
+                No property photos available.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Property Information -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <h4 class="mb-3">Property Details</h4>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <strong>Bedrooms:</strong>
+                    {{ property.property_bedrooms }}
+                </div>
+                <div class="col-md-4">
+                    <strong>Bathrooms:</strong>
+                    {{ property.property_bathrooms }}
+                </div>
+                <div class="col-md-4">
+                    <strong>Garage Spaces:</strong>
+                    {{ property.property_garage_spaces }}
+                </div>
+                <div class="col-md-6">
+                    <strong>Property Type:</strong>
+                    {{ property.property_type.property_type_name }}
+                </div>
+                <div class="col-md-6">
+                    <strong>Neighborhood:</strong>
+                    {{ property.neighborhood.neighborhood_name }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Description -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <h4 class="mb-3">Description</h4>
+            <p class="mb-0">
+                {{ property.property_description|linebreaksbr }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Property Features -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <h4 class="mb-3">Property Features</h4>
+
+            <div class="row g-3">
+                {% for item in features %}
+                <div class="col-md-4 col-sm-6">
+                    <span class="text-success me-2">&#10003;</span>
+                    {{ item.feature.feature_name }}
+                </div>
+                {% empty %}
+                <p class="text-muted mb-0">
+                    No additional features listed.
+                </p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

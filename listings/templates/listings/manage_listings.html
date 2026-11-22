@@ -6,7 +6,7 @@
 
 <div class="container py-4">
 
-     <div class="mt-4">
+    <div class="mt-4">
         <a href="{% url 'add_listing' %}" class="btn btn-warning">
             Add Listing
         </a>
@@ -37,6 +37,15 @@
                                 class="btn btn-sm btn-outline-primary">
                                 Edit Listing
                             </a>
+                            <form method="post" action="{% url 'remove_listing' property.property_id %}" class="d-inline"
+                    onsubmit="return confirm('Are you sure you want to remove this listing?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        Remove
+                    </button>
+                </form>
                         </td>
                     </tr>
                     {% empty %}
