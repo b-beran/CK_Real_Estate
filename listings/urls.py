@@ -46,6 +46,19 @@ urlpatterns = [
         views.property_photo,
         name='property_photo'
     ),
+    # Property details
+    path(
+    '<int:property_id>/',
+    views.property_detail,
+    name='property_detail'
+    ),
+    # Remove listing
+    path(
+    'remove/<int:property_id>/',
+    views.remove_listing,
+    name='remove_listing'
+),
+    # Realtor profile
     path('realtor-profile/', views.realtor_profile, name='realtor_profile'),
     path(
     "realtor-photo/<int:profile_id>/",

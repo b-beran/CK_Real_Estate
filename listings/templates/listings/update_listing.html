@@ -13,7 +13,53 @@
             <form method="post">
                 {% csrf_token %}
 
-                {{ form.as_p }}
+                <div class="row g-3">
+                    {% for field in form %}
+                    {% if field.name == 'features' %}
+                    <div class="col-12 mb-4">
+                        <label class="form-label fw-semibold">
+                            Property Features
+                        </label>
+
+                        <div class="row g-3">
+                            {% for checkbox in form.features %}
+                            <div class="col-md-4 col-sm-6">
+                                <div class="form-check">
+                                    {{ checkbox.tag }}
+                                    <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                        {{ checkbox.choice_label }}
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {{ field.errors }}
+                </div>
+
+                {% elif field.name == 'property_is_featured' %}
+                <div class="col-12 mb-3">
+                    <div class="form-check">
+                        {{ field }}
+                        <label class="form-check-label" for="{{ field.id_for_label }}">
+                            Featured Property
+                        </label>
+                    </div>
+                    {{ field.errors }}
+                </div>
+
+                {% else %}
+                <div class="col-12 mb-3">
+                    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+                {% endif %}
+                {% endfor %}
+
 
                 <div class="text-center mt-4">
                     <button type="submit" class="btn btn-warning px-5">
