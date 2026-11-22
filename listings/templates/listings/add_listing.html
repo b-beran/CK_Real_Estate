@@ -1,0 +1,159 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}Add Listing | CK Real Estate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <h2 class="text-center mb-5">Adding a New Listing</h2>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div class="row g-4">
+
+                    <!-- Address -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="{{ form.property_address.id_for_label }}">
+                            Address
+                        </label>
+                        {{ form.property_address }}
+                        {{ form.property_address.errors }}
+                    </div>
+
+                    <!-- Price -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="{{ form.property_price.id_for_label }}">
+                            Price
+                        </label>
+                        {{ form.property_price }}
+                        {{ form.property_price.errors }}
+                    </div>
+
+                    <!-- Property Type -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="{{ form.property_type.id_for_label }}">
+                            Property Type
+                        </label>
+                        {{ form.property_type }}
+                        {{ form.property_type.errors }}
+                    </div>
+
+                    <!-- Neighborhood -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="{{ form.neighborhood.id_for_label }}">
+                            Neighborhood
+                        </label>
+                        {{ form.neighborhood }}
+                        {{ form.neighborhood.errors }}
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="{{ form.property_status.id_for_label }}">
+                            Property Status
+                        </label>
+                        {{ form.property_status }}
+                        {{ form.property_status.errors }}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="{{ form.property_description.id_for_label }}">
+                            Description
+                        </label>
+                        {{ form.property_description }}
+                        {{ form.property_description.errors }}
+                    </div>
+
+                    <!-- Bedrooms -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="{{ form.property_bedrooms.id_for_label }}">
+                            Bedrooms
+                        </label>
+                        {{ form.property_bedrooms }}
+                        {{ form.property_bedrooms.errors }}
+                    </div>
+
+                    <!-- Bathrooms -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="{{ form.property_bathrooms.id_for_label }}">
+                            Bathrooms
+                        </label>
+                        {{ form.property_bathrooms }}
+                        {{ form.property_bathrooms.errors }}
+                    </div>
+
+                    <!-- Garage -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="{{ form.property_garage_spaces.id_for_label }}">
+                            Garage Spaces
+                        </label>
+                        {{ form.property_garage_spaces }}
+                        {{ form.property_garage_spaces.errors }}
+                    </div>
+
+                    <!-- Listed Date -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="{{ form.property_listed_date.id_for_label }}">
+                            Listed Date
+                        </label>
+                        {{ form.property_listed_date }}
+                        {{ form.property_listed_date.errors }}
+                    </div>
+
+                    <!-- Featured -->
+                    <div class="col-12">
+                        <div class="form-check">
+                            {{ form.property_is_featured }}
+                            <label class="form-check-label" for="{{ form.property_is_featured.id_for_label }}">
+                                Featured Property
+                            </label>
+                        </div>
+                        {{ form.property_is_featured.errors }}
+                    </div>
+
+                    <!-- Property Photos -->
+                    <div class="col-12">
+                        <label for="id_photos" class="form-label fw-semibold">
+                            Pictures
+                        </label>
+
+                        <input type="file" name="photos" id="id_photos" class="form-control"
+                            accept="image/jpeg,image/png,image/webp" multiple>
+
+                        <div class="form-text">
+                            Select up to 10 photos (JPEG, PNG, or WebP).
+                            Maximum 5 MB per photo.
+                        </div>
+
+                        {% if photo_form.photos.errors %}
+                        <div class="text-danger small mt-2">
+                            {{ photo_form.photos.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="text-center mt-5">
+                    <button type="submit" class="btn btn-warning px-5 py-2 fw-semibold">
+                        Create Listing
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

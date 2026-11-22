@@ -1,0 +1,103 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}Meet the Realtor - CK Real Estate{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4 px-4">
+
+    <h2 class="mb-4">Meet the Realtor</h2>
+
+    {% if profile %}
+
+    <div class="row g-4">
+
+        <!-- LEFT: Realtor Photograph and Biography -->
+        <div class="col-lg-6">
+
+            {% if profile.profile_portrait_image %}
+            <img src="{% url 'realtor_photo' profile.profile_id %}"
+            alt="Carlos Kosala"
+            class="realtor-photo mb-4">
+            {% endif %}
+
+            <div class="realtor-biography">
+                <p>{{ profile.profile_biography }}</p>
+            </div>
+
+        </div>
+
+        <!-- RIGHT: Email and Contact Information -->
+        <div class="col-lg-6">
+
+            <!-- Email Form Layout -->
+            <div class="realtor-email-box border border-2 p-3 mb-4">
+
+                <p class="mb-2">
+                    <strong>To:</strong>
+                    {{ profile.profile_email }}
+                </p>
+
+                <label for="sender-email" class="form-label">
+                    <strong>From:</strong>
+                </label>
+
+                <input type="email"
+                       id="sender-email"
+                       class="form-control mb-3">
+
+                <textarea class="form-control mb-3"
+                          rows="5"
+                          placeholder="Email message"></textarea>
+
+                <div class="text-center">
+                    <button type="button"
+                            class="btn realtor-send-btn">
+                        Send Email
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Contact Information -->
+           <div class="realtor-contact-box text-center">
+
+                <p class="fw-bold mb-1">Office Address</p>
+                <p class="mb-3">
+                    {{ profile.profile_office_address }}
+                </p>
+
+                <p class="fw-bold mb-1">Phone Number</p>
+                <p class="mb-3">
+                    {{ profile.profile_phone }}
+                </p>
+
+                <p class="fw-bold mb-1">Website</p>
+                <p class="mb-3">
+                    <a href="{{ profile.profile_website_url }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        {{ profile.profile_website_url }}
+                    </a>
+                </p>
+
+                <p class="fw-bold mb-1">Email</p>
+                <p class="mb-0">
+                    {{ profile.profile_email }}
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <p>Realtor information is not available.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
