@@ -1,7 +1,13 @@
-from .models import Property, Profile
+from .models import Property, Profile, Feature
 from django import forms
 
 class PropertyForm(forms.ModelForm):
+    features = forms.ModelMultipleChoiceField(
+    queryset=Feature.objects.all().order_by('feature_name'),
+    widget=forms.CheckboxSelectMultiple,
+    required=False,
+    label='Property Features'
+)
     class Meta:
         model = Property
 
@@ -32,7 +38,10 @@ class PropertyForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         for field_name, field in self.fields.items():
-            if field_name == 'property_is_featured':
+            if field_name == 'features':
+                field.widget.attrs['class'] = 'form-check-input'
+
+            elif field_name == 'property_is_featured':
                 field.widget.attrs['class'] = 'form-check-input'
 
             elif field_name in [
@@ -44,6 +53,11 @@ class PropertyForm(forms.ModelForm):
 
             else:
                 field.widget.attrs['class'] = 'form-control'
+
+                if self.instance.pk:
+                    self.fields['features'].initial = Feature.objects.filter(
+                        propertyfeature__property=self.instance
+                    )
 
 
 class MultiplePhotoInput(forms.ClearableFileInput):
@@ -81,10 +95,15 @@ class PropertyPhotoUploadForm(forms.Form):
     def clean_photos(self):
         photos = self.cleaned_data['photos']
 
+        if len(photos) < 4:
+            raise forms.ValidationError(
+            'Please upload at least 4 photos.'
+        )
+
         if len(photos) > 10:
             raise forms.ValidationError(
-                'You can upload a maximum of 10 photos.'
-            )
+            'You can upload a maximum of 10 photos.'
+        )
 
         for photo in photos:
             if photo.size > 5 * 1024 * 1024:
