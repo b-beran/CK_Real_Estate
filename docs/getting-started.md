@@ -52,6 +52,21 @@ cp .env.example .env
 ```cmd
 copy .env.example .env
 ```
+#### Email Configuration (Story #18)
+
+The realtor contact form uses Gmail SMTP to send emails. Email sending is not automatically available after cloning the repository because each developer needs to provide their own Gmail credentials.
+
+To enable email sending, add these two entries to your local `.env` file:
+
+```dotenv
+EMAIL_HOST_USER=your_email@gmail.com
+EMAIL_HOST_PASSWORD=your_google_app_password
+```
+
+- `EMAIL_HOST_USER`: The Gmail address used to send messages.
+- `EMAIL_HOST_PASSWORD`: A 16-character Google App Password for that account, entered without spaces. Do not use your regular Gmail password. A Google App Password generally requires 2-Step Verification on an eligible Google account.
+
+**Note:** Without valid credentials, the contact form cannot send real emails through Gmail SMTP. Do not commit your `.env` file or share your email credentials. Make sure `.env` is excluded by `.gitignore`.
 
 ### 5. Initialize the Database
 Run the Django management commands to safely apply database migrations:

@@ -1,7 +1,7 @@
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import render, redirect, get_object_or_404
-from .forms import PropertyPhotoUploadForm, PropertyForm, ProfileEditForm
+from .forms import PropertyPhotoUploadForm, PropertyForm, ProfileEditForm, ContactForm
 from django.http import HttpResponse, Http404
 from PIL import Image, UnidentifiedImageError
 from .models import PriceRange, PropertyPhoto, Property, Profile, PropertyFeature
@@ -12,6 +12,11 @@ from django.db import transaction
 import warnings
 import io
 from django.shortcuts import render
+from django.core.mail import EmailMessage
+from django.conf import settings
+from django.core.mail import BadHeaderError
+from smtplib import SMTPException
+
 
 
 def home(request):
@@ -261,17 +266,65 @@ def manage_listings(request):
         'properties': properties
     })
 
+
 def realtor_profile(request):
     profile = Profile.objects.filter(
         profile_first_name="Carlos",
         profile_last_name="Kosala"
     ).first()
 
+    if request.method == 'POST':
+        form = ContactForm(request.POST)
+
+        if form.is_valid() and profile:
+            sender_name = form.cleaned_data['sender_name']
+            sender_email = form.cleaned_data['sender_email']
+            message = form.cleaned_data['message']
+
+            subject = f"CK Real Estate - Inquiry from {sender_name}"
+
+            email_body = (
+                f"Name: {sender_name}\n"
+                f"Email: {sender_email}\n\n"
+                f"Message:\n{message}"
+            )
+
+            email = EmailMessage(
+                subject=subject,
+                body=email_body,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=[profile.profile_email],
+                reply_to=[sender_email]
+            )
+
+            try:
+                email.send(fail_silently=False)
+
+            except (SMTPException, OSError, BadHeaderError):
+                messages.error(
+                    request,
+                    "Unable to send your email. Please try again later."
+                )
+
+            else:
+                messages.success(
+                    request,
+                    "Your email has been sent successfully."
+                )
+                return redirect('realtor_profile')
+
+    else:
+        form = ContactForm()
+
     return render(
         request,
         "listings/realtor_profile.html",
-        {"profile": profile}
+        {
+            "profile": profile,
+            "form": form
+        }
     )
+
 def realtor_photo(request, profile_id):
     profile = get_object_or_404(Profile, pk=profile_id)
 
