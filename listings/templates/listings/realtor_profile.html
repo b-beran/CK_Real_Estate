@@ -1,3 +1,4 @@
+
 {% extends 'listings/base.html' %}
 
 {% block title %}Meet the Realtor - CK Real Estate{% endblock %}
@@ -17,8 +18,8 @@
 
             {% if profile.profile_portrait_image %}
             <img src="{% url 'realtor_photo' profile.profile_id %}"
-            alt="Carlos Kosala"
-            class="realtor-photo mb-4">
+                 alt="Carlos Kosala"
+                 class="realtor-photo mb-4">
             {% endif %}
 
             <div class="realtor-biography">
@@ -30,37 +31,103 @@
         <!-- RIGHT: Email and Contact Information -->
         <div class="col-lg-6">
 
-            <!-- Email Form Layout -->
+            <!-- Email Form -->
             <div class="realtor-email-box border border-2 p-3 mb-4">
 
-                <p class="mb-2">
-                    <strong>To:</strong>
-                    {{ profile.profile_email }}
-                </p>
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-danger{% endif %}"
+                             role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
 
-                <label for="sender-email" class="form-label">
-                    <strong>From:</strong>
-                </label>
+                <form method="POST">
+                    {% csrf_token %}
 
-                <input type="email"
-                       id="sender-email"
-                       class="form-control mb-3">
+                    <p class="mb-2">
+                        <strong>To:</strong>
+                        {{ profile.profile_email }}
+                    </p>
 
-                <textarea class="form-control mb-3"
-                          rows="5"
-                          placeholder="Email message"></textarea>
+                    <!-- Name -->
+                    <label for="sender-name" class="form-label">
+                        <strong>Name:</strong>
+                    </label>
 
-                <div class="text-center">
-                    <button type="button"
-                            class="btn realtor-send-btn">
-                        Send Email
-                    </button>
-                </div>
+                    <input type="text"
+                           id="sender-name"
+                           name="sender_name"
+                           class="form-control mb-3"
+                           placeholder="Enter your name"
+                           value="{{ form.sender_name.value|default_if_none:'' }}"
+                           maxlength="150"
+                           required>
+
+                    {% for error in form.sender_name.errors %}
+                        <div class="text-danger small mb-2">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                    <!-- Email -->
+                    <label for="sender-email" class="form-label">
+                        <strong>From:</strong>
+                    </label>
+
+                    <input type="email"
+                           id="sender-email"
+                           name="sender_email"
+                           class="form-control mb-3"
+                           placeholder="Enter your email address"
+                           value="{{ form.sender_email.value|default_if_none:'' }}"
+                           required>
+
+                    {% for error in form.sender_email.errors %}
+                        <div class="text-danger small mb-2">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                    <!-- Message -->
+                    <label for="sender-message" class="form-label">
+                        <strong>Message:</strong>
+                    </label>
+
+                    <textarea id="sender-message"
+                              name="message"
+                              class="form-control mb-3"
+                              rows="5"
+                              placeholder="Email message"
+                              required>{{ form.message.value|default_if_none:'' }}</textarea>
+
+                    {% for error in form.message.errors %}
+                        <div class="text-danger small mb-2">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                    {% for error in form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                    <!-- Send Button -->
+                    <div class="text-center">
+                        <button type="submit"
+                                class="btn realtor-send-btn">
+                            Send Email
+                        </button>
+                    </div>
+
+                </form>
 
             </div>
 
             <!-- Contact Information -->
-           <div class="realtor-contact-box text-center">
+            <div class="realtor-contact-box text-center">
 
                 <p class="fw-bold mb-1">Office Address</p>
                 <p class="mb-3">

@@ -171,4 +171,28 @@ class ProfileEditForm(forms.ModelForm):
 
         return profile
 
+class ContactForm(forms.Form):
+    sender_name = forms.CharField(
+        max_length=150,
+        required=True,
+        label="Name"
+    )
+
+    sender_email = forms.EmailField(
+        required=True,
+        label="From"
+    )
+
+    message = forms.CharField(
+        required=True,
+        label="Message",
+        widget=forms.Textarea(attrs={'rows': 5})
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
+
 
