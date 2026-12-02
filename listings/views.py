@@ -20,7 +20,22 @@ from smtplib import SMTPException
 
 
 def home(request):
-    return render(request, 'listings/home.html', {})
+    featured_property = (
+        Property.objects
+        .filter(
+            property_is_featured=True,
+            property_removed_date__isnull=True
+        )
+        .select_related(
+            'property_type',
+            'neighborhood',
+            'property_status'
+        )
+        .first()
+    )
+    return render(request, 'listings/home.html', {
+        'featured_property': featured_property
+    })
 
 
 def property_list(request):
