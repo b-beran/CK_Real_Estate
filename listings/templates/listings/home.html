@@ -1,11 +1,103 @@
 {% extends 'listings/base.html' %}
+{% load humanize %}
 
 {% block title %}Home - CK Real Estate{% endblock %}
 
 {% block content %}
 
-<section class="featured-property">
-    <h2 class="featured-heading">Featured Property</h2>
+<section class="featured-property container py-4">
+
+    <div style="display: flex;
+                justify-content: space-between;
+                align-items: center;
+                width: 100%;
+                margin-bottom: 20px;">
+
+        <h2 class="featured-heading" style="margin: 0;">Featured Property</h2>
+
+        {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'manage_listings' %}"
+                class="btn btn-warning">
+                Edit Featured Property
+            </a>
+        {% endif %}
+    </div>
+
+    {% if featured_property %}
+
+    <div class="card shadow-sm border-0 overflow-hidden">
+    <div class="row g-0">
+
+        <!-- Property Pic -->
+         <div class="col-md-7">
+            {% with first_photo=featured_property.photos.first %}
+            {% if first_photo %}
+            <img
+                src="{% url 'property_photo' first_photo.property_photo_id %}"
+                alt="Photo of {{ featured_property.property_address }}"
+                class="w-100 h-100"
+                style="min-height: 350px; object-fit: cover;">
+            {% else %}
+            <div class="bg-light d-flex align-items-center justify-content-center"
+                 style="height: 350px;">
+                <span class="text-muted">Property Photo</span>
+            </div>
+            {% endif %}
+            {% endwith %}    
+        </div>
+
+        <!-- Property Info -->
+         <div class="col-md-5">
+            <div class="card-body p-4">
+                <span class="badge bg-success mb-3">
+                    Featured Property
+                </span>
+
+                <h3 class="h4">
+                    {{ featured_property.property_address }}
+                </h3>
+
+                <p class="fs-3 fw-bold text-success">
+                    ${{ featured_property.property_price|floatformat:0|intcomma }}
+                </p>
+
+                <p class="text-muted">
+                    {{ featured_property.property_bedrooms }} Beds |
+                    {{ featured_property.property_bathrooms }} Baths |
+                    {{ featured_property.property_garage_spaces }} Garage
+                </p>
+
+                <p>
+                    {{ featured_property.property_type.property_type_name }}
+                    •
+                    {{ featured_property.neighborhood.neighborhood_name }}
+                </p>
+
+                <p>
+                    {{ featured_property.property_description|truncatewords:40 }}
+                </p>
+
+                <a href="{% url 'property_detail' featured_property.property_id %}"
+                    class="btn btn-success">
+                    View this home
+                </a>
+            </div>
+         </div>
+
+    </div>
+    </div>
+    {% else %}
+
+    <div class="text-center py-5">
+        <p class="text-muted">
+            No featured property is currently available.
+        </p>
+        <a href="{% url 'property_list' %}"
+            class="btn btn-outline-success">
+            Browse Houses for Sale
+        </a>
+    </div>
+    {% endif %}
 </section>
 
 {% endblock %}
