@@ -1,0 +1,135 @@
+
+{% extends 'listings/base.html' %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h3 class="text-center mb-4">Monthly Property Search Report</h3>
+
+    <h5 class="text-center mb-4">
+        {{ month }} {{ year }}
+    </h5>
+
+    <!-- Total Searches -->
+    <div class="card mb-4">
+        <div class="card-body text-center">
+            <h5>Total Property Searches</h5>
+            <h2>{{ total_searches }}</h2>
+        </div>
+    </div>
+
+    {% if total_searches > 0 %}
+
+    <div class="row g-4">
+
+        <!-- Property Types -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Property Types</h5>
+                </div>
+
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Property Type</th>
+                                <th class="text-end">Searches</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in property_types %}
+                            <tr>
+                                <td>{{ item.property_type__property_type_name }}</td>
+                                <td class="text-end">{{ item.total }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Neighborhoods -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Neighborhoods</h5>
+                </div>
+
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Neighborhood</th>
+                                <th class="text-end">Searches</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in neighborhoods %}
+                            <tr>
+                                <td>{{ item.neighborhood__neighborhood_name }}</td>
+                                <td class="text-end">{{ item.total }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Price Ranges -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Price Ranges</h5>
+                </div>
+
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Price Range</th>
+                                <th class="text-end">Searches</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in price_ranges %}
+                            <tr>
+                                <td>{{ item.price_range__price_range_name }}</td>
+                                <td class="text-end">{{ item.total }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-info text-center">
+        No property searches were recorded for this month.
+    </div>
+
+    {% endif %}
+
+    <!-- Buttons -->
+    <div class="text-center mt-4">
+        <a href="{% url 'monthly_report' %}"
+           class="btn btn-secondary me-2">
+            Back
+        </a>
+
+        <button onclick="window.print()"
+                class="btn btn-warning">
+            Print Report
+        </button>
+    </div>
+
+</div>
+
+{% endblock %}

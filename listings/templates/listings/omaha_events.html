@@ -1,0 +1,73 @@
+
+{% extends 'listings/base.html' %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <h2 class="text-center mb-4">
+        Events in the Omaha Area
+    </h2>
+
+    {% for event in events %}
+
+    <div class="card mb-4 shadow-sm">
+        <div class="row g-0">
+
+            <div class="col-md-3">
+                {% if event.image %}
+               <img
+               src="{% url 'local_resource_image' event.image %}"
+               class="event-image rounded-start"
+               alt="{{ event.name }}"
+               >
+             {% endif %}
+            </div>
+
+            <div class="col-md-9">
+                <div class="card-body">
+
+                    <h4 class="card-title">
+                        {{ event.name }}
+                    </h4>
+
+                    {% if event.date %}
+                    <p class="text-muted mb-1">
+                        <strong>Date:</strong> {{ event.date }}
+                    </p>
+                    {% endif %}
+
+                    {% if event.location %}
+                    <p class="text-muted mb-2">
+                        <strong>Location:</strong> {{ event.location }}
+                    </p>
+                    {% endif %}
+
+                    <p class="card-text">
+                        {{ event.description }}
+                    </p>
+
+                    {% if event.url %}
+                    <a href="{{ event.url }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn btn-outline-primary">
+                        View Event Details
+                    </a>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    {% empty %}
+    <p class="text-center">
+        No events are currently available.
+    </p>
+    {% endfor %}
+
+</div>
+
+{% endblock %}
