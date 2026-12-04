@@ -124,10 +124,10 @@
             Back
         </a>
 
-        <button onclick="window.print()"
-               class="btn ck-btn">
-            Print Report
-        </button>
+        <a href="{% url 'download_report' %}?month={{ month_number }}&year={{ year }}"
+         class="btn ck-btn">
+         Download PDF
+        </a>
     </div>
 
 </div>

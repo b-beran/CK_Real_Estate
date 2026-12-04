@@ -19,6 +19,15 @@ from smtplib import SMTPException
 import calendar
 from datetime import datetime
 from django.db.models import Count
+# fore printing report
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import (
+    SimpleDocTemplate, Paragraph, Spacer,
+    Table, TableStyle
+)
+# end print report imports
 
 
 
@@ -366,8 +375,7 @@ def realtor_photo(request, profile_id):
 
     return HttpResponse(image_data, content_type=content_type)
 
-@login_required
-@user_passes_test(lambda user: user.is_staff)
+@staff_member_required(login_url='/listings/login/')
 def edit_realtor_profile(request):
 
     profile = Profile.objects.filter(
@@ -439,20 +447,20 @@ def local_resource_image(request, resource_id):
         raise Http404("Unsupported image format")
 
     return HttpResponse(image_bytes, content_type=content_type)
-
+@staff_member_required(login_url='/listings/login/')
 def monthly_report(request):
     months = [
         (month, calendar.month_name[month])
         for month in range(1, 13)
     ]
 
-    years = range(2024, datetime.now().year + 2)
+    years = range(2025, datetime.now().year + 7)
 
     return render(request, 'listings/monthly_report.html', {
         'months': months,
         'years': years,
     })
-
+@staff_member_required(login_url='/listings/login/')
 def generate_report(request):
     month = request.GET.get('month')
     year = request.GET.get('year')
@@ -499,9 +507,143 @@ def generate_report(request):
 
     return render(request, 'listings/generated_report.html', {
         'month': calendar.month_name[month],
+        'month_number': month,
         'year': year,
         'total_searches': total_searches,
         'property_types': property_types,
         'neighborhoods': neighborhoods,
         'price_ranges': price_ranges,
     })
+
+@staff_member_required(login_url='/listings/login/')
+def download_monthly_report(request):
+    month = request.GET.get('month')
+    year = request.GET.get('year')
+
+    try:
+        month = int(month)
+        year = int(year)
+
+        if not 1 <= month <= 12:
+            raise ValueError
+
+    except (TypeError, ValueError):
+        return redirect('monthly_report')
+
+    # Get searches for the selected month and year
+    searches = SearchLog.objects.filter(
+        search_log_timestamp__month=month,
+        search_log_timestamp__year=year
+    )
+
+    total_searches = searches.count()
+
+    property_types = searches.values(
+        'property_type__property_type_name'
+    ).annotate(
+        total=Count('search_log_id')
+    ).order_by('-total')
+
+    neighborhoods = searches.values(
+        'neighborhood__neighborhood_name'
+    ).annotate(
+        total=Count('search_log_id')
+    ).order_by('-total')
+
+    price_ranges = searches.values(
+        'price_range__price_range_name'
+    ).annotate(
+        total=Count('search_log_id')
+    ).order_by('-total')
+
+    # Create PDF response
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = (
+        f'attachment; filename="Monthly_Search_Report_{year}_{month:02d}.pdf"'
+    )
+
+    doc = SimpleDocTemplate(
+        response,
+        pagesize=letter,
+        rightMargin=40,
+        leftMargin=40,
+        topMargin=40,
+        bottomMargin=40
+    )
+
+    styles = getSampleStyleSheet()
+    styles['Heading3'].fontName = 'Helvetica-Bold'
+    elements = []
+
+    # Report heading
+    elements.append(Paragraph('CK Real Estate', styles['Title']))
+    elements.append(Spacer(1, 10))
+    elements.append(
+        Paragraph('Monthly Property Search Report', styles['Heading2'])
+    )
+    elements.append(
+        Paragraph(
+            f'Reporting Period: {calendar.month_name[month]} {year}',
+            styles['Normal']
+        )
+    )
+    elements.append(Spacer(1, 15))
+    elements.append(
+        Paragraph(f'Total Searches: {total_searches}', styles['Heading3'])
+    )
+    elements.append(Spacer(1, 15))
+
+    # Helper to create a report table
+    def add_table(title, records, field_name):
+        elements.append(Paragraph(title, styles['Heading3']))
+
+        data = [[title[:-1] if title.endswith('s') else title, 'Searches']]
+
+        for record in records:
+            data.append([
+                record[field_name] or 'Not Specified',
+                str(record['total'])
+            ])
+
+        if len(data) == 1:
+            data.append(['No searches found', '0'])
+
+        table = Table(data, colWidths=[400, 100], repeatRows=1)
+
+        table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#304739')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('ALIGN', (1, 0), (1, -1), 'CENTER'),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+            ('TOPPADDING', (0, 0), (-1, 0), 10),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ]))
+
+        elements.append(table)
+        elements.append(Spacer(1, 20))
+
+    # Report tables
+    add_table(
+        'Property Types',
+        property_types,
+        'property_type__property_type_name'
+    )
+
+    add_table(
+        'Neighborhoods',
+        neighborhoods,
+        'neighborhood__neighborhood_name'
+    )
+
+    add_table(
+        'Price Ranges',
+        price_ranges,
+        'price_range__price_range_name'
+    )
+
+    # Generate PDF
+    doc.build(elements)
+
+    return response
