@@ -27,7 +27,7 @@ admin.site.register(PropertyFeature)
 admin.site.register(PriceRange)
 admin.site.register(SearchLog)
 admin.site.register(ResourceCategory)
-admin.site.register(LocalResource)
+
 
 class ProfileAdminForm(forms.ModelForm):
     portrait_upload = forms.ImageField(
@@ -55,3 +55,25 @@ class ProfileAdminForm(forms.ModelForm):
 class ProfileAdmin(admin.ModelAdmin):
     form = ProfileAdminForm
 
+class LocalResourceForm(forms.ModelForm):
+    upload_image = forms.ImageField(required=False)
+
+    class Meta:
+        model = LocalResource
+        exclude = ['local_resource_image']
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+
+        if self.cleaned_data.get('upload_image'):
+            obj.local_resource_image = self.cleaned_data['upload_image'].read()
+
+        if commit:
+            obj.save()
+
+        return obj
+
+
+@admin.register(LocalResource)
+class LocalResourceAdmin(admin.ModelAdmin):
+    form = LocalResourceForm

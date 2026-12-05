@@ -1,0 +1,79 @@
+{% extends 'listings/base.html' %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <form method="GET" action="{% url 'generate_report' %}">
+
+        <div class="row justify-content-center g-4">
+
+    <!-- Month Selection -->
+<div class="col-md-5">
+    <div class="bg-secondary bg-opacity-25 p-4 rounded h-100">
+
+        <h5 class="text-center mb-3">Month</h5>
+
+        <div class="bg-light p-3">
+            <div class="row">
+                {% for number, name in months %}
+                <div class="col-6">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="month"
+                               id="month{{ number }}"
+                               value="{{ number }}"
+                               required>
+
+                        <label class="form-check-label"
+                               for="month{{ number }}">
+                            {{ name }}
+                        </label>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+    <!-- Year Selection -->
+    <div class="col-md-4">
+        <div class="bg-secondary bg-opacity-25 p-4 rounded h-100">
+
+            <h5 class="text-center mb-3">Year</h5>
+
+            <div class="bg-light p-3">
+                {% for year in years %}
+                <div class="form-check mb-2">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="year"
+                           id="year{{ year }}"
+                           value="{{ year }}"
+                           required>
+
+                    <label class="form-check-label"
+                           for="year{{ year }}">
+                        {{ year }}
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
+    </div>
+
+</div>
+        <div class="text-center mt-5">
+            <button type="submit" class="btn ck-btn">
+                Generate Report
+            </button>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
