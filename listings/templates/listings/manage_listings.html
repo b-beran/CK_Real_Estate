@@ -6,12 +6,6 @@
 
 <div class="container py-4">
 
-    <div class="mt-4">
-        <a href="{% url 'add_listing' %}" class="btn btn-warning">
-            Add Listing
-        </a>
-    </div>
-
     <div class="mt-5">
         <h3 class="h5 mb-3">Manage Existing Listings</h3>
 
@@ -31,18 +25,34 @@
                     <tr>
                         <td>{{ property.property_address }}</td>
                         <td>${{ property.property_price|floatformat:0 }}</td>
-                        <td>{{ property.property_status.property_status_name }}</td>
                         <td>
-                            <a href="{% url 'update_listing' property.property_id %}"
-                                class="btn btn-sm btn-outline-primary">
-                                Edit Listing
-                            </a>
+                            {% with status=property.property_status.property_status_name %}
+                                {% if status == "Available" %}
+                                    <span class="badge bg-success">Available</span>
+                                {% elif status == "Pending" %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% elif status == "Sold" %}
+                                    <span class="badge bg-secondary">&nbsp;&nbsp;&nbsp;&nbsp;Sold&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ status }}</span>
+                                {% endif %}
+                            {% endwith %}
+
+                        </td>
+                        <td>
+                           <a href="{% url 'update_listing' property.property_id %}"
+                              class="btn ck-btn px-4 py-2"
+                              style="width: 138px;">
+                               Edit Listing
+                           </a>
                             <form method="post" action="{% url 'remove_listing' property.property_id %}" class="d-inline"
                     onsubmit="return confirm('Are you sure you want to remove this listing?');">
 
                     {% csrf_token %}
 
-                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <button type="submit"
+                            class="btn btn-outline-danger px-4 py-2"
+                            style="width: 138px;">
                         Remove
                     </button>
                 </form>

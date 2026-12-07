@@ -12,15 +12,7 @@
                 align-items: center;
                 width: 100%;
                 margin-bottom: 20px;">
-
         <h2 class="featured-heading" style="margin: 0;">Featured Property</h2>
-
-        {% if user.is_authenticated and user.is_staff %}
-            <a href="{% url 'manage_listings' %}"
-                class="btn btn-warning">
-                Edit Featured Property
-            </a>
-        {% endif %}
     </div>
 
     {% if featured_property %}
@@ -78,7 +70,7 @@
                 </p>
 
                 <a href="{% url 'property_detail' featured_property.property_id %}"
-                    class="btn btn-success">
+                    class="btn ck-btn">
                     View this home
                 </a>
             </div>

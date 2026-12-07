@@ -1,75 +1,109 @@
+
 {% extends 'listings/base.html' %}
 
 {% block title %}Update Listing | CK Real Estate{% endblock %}
 
 {% block content %}
-<div class="container py-4">
 
-    <h2 class="text-center mb-4">Update Listing</h2>
+<div class="container py-3">
 
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
+    <!-- Page Heading -->
+    <h2 class="text-center mb-4" style="color: #526b5b;">
+        Update Listing
+    </h2>
 
-            <form method="post">
-                {% csrf_token %}
+    <div class="card shadow-sm border-0 p-4">
 
-                <div class="row g-3">
-                    {% for field in form %}
-                    {% if field.name == 'features' %}
-                    <div class="col-12 mb-4">
-                        <label class="form-label fw-semibold">
-                            Property Features
-                        </label>
+        <!-- Property Address -->
+        <h5 class="mb-1" style="color: #526b5b;">
+            {{ property.property_address }}
+        </h5>
 
-                        <div class="row g-3">
-                            {% for checkbox in form.features %}
-                            <div class="col-md-4 col-sm-6">
-                                <div class="form-check">
-                                    {{ checkbox.tag }}
-                                    <label class="form-check-label" for="{{ checkbox.id_for_label }}">
-                                        {{ checkbox.choice_label }}
-                                    </label>
-                                </div>
-                            </div>
-                            {% endfor %}
-                        </div>
+        <p class="text-muted small mb-3">
+            Edit property price, status, or featured selection
+        </p>
+
+        <!-- Update Listing Form -->
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- Form-wide Validation Errors -->
+            {% for error in form.non_field_errors %}
+                <div class="text-danger small mb-3">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i>
+                    {{ error }}
+                </div>
+            {% endfor %}
+
+            <!-- Property Price -->
+            <div class="mb-3">
+                <label for="{{ form.property_price.id_for_label }}"
+                       class="form-label fw-semibold">
+                    Property Price ($)
+                </label>
+
+                {{ form.property_price }}
+
+                {% for error in form.property_price.errors %}
+                    <div class="text-danger small mt-1">
+                        <i class="fa-solid fa-circle-exclamation me-1"></i>
+                        {{ error }}
                     </div>
-
-                    {{ field.errors }}
-                </div>
-
-                {% elif field.name == 'property_is_featured' %}
-                <div class="col-12 mb-3">
-                    <div class="form-check">
-                        {{ field }}
-                        <label class="form-check-label" for="{{ field.id_for_label }}">
-                            Featured Property
-                        </label>
-                    </div>
-                    {{ field.errors }}
-                </div>
-
-                {% else %}
-                <div class="col-12 mb-3">
-                    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
-                        {{ field.label }}
-                    </label>
-                    {{ field }}
-                    {{ field.errors }}
-                </div>
-                {% endif %}
                 {% endfor %}
+            </div>
 
+            <!-- Property Status -->
+            <div class="mb-3">
+                <label for="{{ form.property_status.id_for_label }}"
+                       class="form-label fw-semibold">
+                    Property Status
+                </label>
 
-                <div class="text-center mt-4">
-                    <button type="submit" class="btn btn-warning px-5">
-                        Save Changes
-                    </button>
-                </div>
-            </form>
+                {{ form.property_status }}
 
-        </div>
+                {% for error in form.property_status.errors %}
+                    <div class="text-danger small mt-1">
+                        <i class="fa-solid fa-circle-exclamation me-1"></i>
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Featured Property -->
+            <div class="form-check mb-4">
+                {{ form.property_is_featured }}
+
+                <label class="form-check-label"
+                       for="{{ form.property_is_featured.id_for_label }}">
+                    Featured Property
+                </label>
+
+                {% for error in form.property_is_featured.errors %}
+                    <div class="text-danger small mt-1">
+                        <i class="fa-solid fa-circle-exclamation me-1"></i>
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-center gap-3 mt-4">
+
+                <a href="{% url 'manage_listings' %}"
+                   class="btn ck-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn ck-btn">
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
     </div>
 
 </div>
+
 {% endblock %}

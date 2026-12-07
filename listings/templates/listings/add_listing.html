@@ -49,7 +49,7 @@
                     </div>
 
                     <!-- Neighborhood -->
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <label class="form-label fw-semibold" for="{{ form.neighborhood.id_for_label }}">
                             Neighborhood
                         </label>
@@ -57,14 +57,6 @@
                         {{ form.neighborhood.errors }}
                     </div>
 
-                    <!-- Status -->
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold" for="{{ form.property_status.id_for_label }}">
-                            Property Status
-                        </label>
-                        {{ form.property_status }}
-                        {{ form.property_status.errors }}
-                    </div>
 
                     <!-- Description -->
                     <div class="col-12">
@@ -171,11 +163,16 @@
                     </div>
                 </div>
 
-                <div class="text-center mt-5">
-                    <button type="submit" class="btn btn-warning px-5 py-2 fw-semibold">
-                        Create Listing
-                    </button>
-                </div>
+            <div class="d-flex justify-content-center gap-3 mt-5">
+                <a href="{% url 'home' %}"
+                   class="btn ck-btn">
+                    Cancel
+                </a>
+                <button type="submit" class="btn ck-btn">
+                    Create Listing
+                </button>
+            </div>
+
 
             </form>
 

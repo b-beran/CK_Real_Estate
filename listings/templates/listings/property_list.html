@@ -6,45 +6,6 @@
 
 <div class="container py-4">
     <h2 class="mb-4">Houses for Sale</h2>
-    <form method="get" class="row g-3 align-items-end mb-4">
-
-        <div class="col-md-4">
-            <label for="price_range" class="form-label">
-                Filter by Price Range
-            </label>
-
-            <select name="price_range" id="price_range" class="form-select">
-
-                <option value="">All Price Ranges</option>
-
-                {% for range in price_ranges %}
-                {% if selected_price_range == range.price_range_id|stringformat:"s" %}
-                <option value="{{ range.price_range_id }}" selected>
-                    {{ range.price_range_name }}
-                </option>
-                {% else %}
-                <option value="{{ range.price_range_id }}">
-                    {{ range.price_range_name }}
-                </option>
-                {% endif %}
-                {% endfor %}
-
-            </select>
-        </div>
-
-        <div class="col-md-auto">
-            <button type="submit" class="btn btn-warning">
-                Apply Filter
-            </button>
-        </div>
-
-        <div class="col-md-auto">
-            <a href="{% url 'property_list' %}" class="btn btn-outline-secondary">
-                Clear Filter
-            </a>
-        </div>
-
-    </form>
 
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
 
@@ -120,9 +81,21 @@
 
         {% empty %}
         <div class="col-12">
-            <p class="text-muted">
-                No properties are currently available or match the selected price range.
-            </p>
+            <div class="text-center py-5">
+                <h5 class="text-muted">
+                    {% if search_option %}
+                     No properties match your search.
+                    {% else %}
+                        No properties are currently listed.
+                    {% endif %}
+                </h5>
+
+                {% if search_option %}
+                    <p class="text-muted">
+                        Try selecting a different search option.
+                    </p>
+                {% endif %}
+            </div>
         </div>
         {% endfor %}
 
