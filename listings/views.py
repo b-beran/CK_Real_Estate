@@ -223,8 +223,7 @@ def property_detail(request, property_id):
         'features': features,
         'form': form
     })
-
-@staff_member_required
+@staff_member_required(login_url='/listings/login/')
 def add_listing(request):
     if request.method == 'POST':
         form = PropertyForm(request.POST)
@@ -282,7 +281,7 @@ def add_listing(request):
         'photo_form': photo_form
     }) 
 
-@staff_member_required
+@staff_member_required(login_url='/listings/login/')
 def update_listing(request, property_id):
 
     property = get_object_or_404(
@@ -329,7 +328,7 @@ def update_listing(request, property_id):
         'property': property
     })
 
-@staff_member_required
+@staff_member_required(login_url='/listings/login/')
 @require_POST
 def remove_listing(request, property_id):
     property = get_object_or_404(
@@ -390,7 +389,7 @@ def property_photo(request, photo_id):
         content_type=content_type
     )
 
-@staff_member_required
+@staff_member_required(login_url='/listings/login/')
 def manage_listings(request):
     properties = (
         Property.objects
