@@ -14,7 +14,6 @@ class PropertyForm(forms.ModelForm):
         fields = [
             'property_type',
             'neighborhood',
-            'property_status',
             'property_address',
             'property_price',
             'property_description',
@@ -46,8 +45,8 @@ class PropertyForm(forms.ModelForm):
 
             elif field_name in [
                 'property_type',
-                'neighborhood',
-                'property_status'
+                'neighborhood'
+
             ]:
                 field.widget.attrs['class'] = 'form-select'
 
@@ -195,4 +194,49 @@ class ContactForm(forms.Form):
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
 
+class PropertyUpdateForm(forms.ModelForm):
 
+    class Meta:
+        model = Property
+        fields = [
+            'property_price',
+            'property_status',
+            'property_is_featured'
+        ]
+
+        labels = {
+            'property_price': 'Property Price ($)',
+            'property_status': 'Property Status',
+            'property_is_featured': 'Featured Property'
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['property_price'].widget.attrs['class'] = 'form-control'
+        self.fields['property_status'].widget.attrs['class'] = 'form-select'
+        self.fields['property_is_featured'].widget.attrs['class'] = 'form-check-input'
+
+    def clean_property_price(self):
+        price = self.cleaned_data['property_price']
+
+        if price <= 0:
+            raise forms.ValidationError(
+                "Property price must be greater than zero."
+            )
+
+        return price
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        status = cleaned_data.get('property_status')
+        is_featured = cleaned_data.get('property_is_featured')
+
+        if status and status.property_status_name != 'Available' and is_featured:
+            self.add_error(
+                'property_is_featured',
+                'Only Available properties can be featured.'
+            )
+
+        return cleaned_data

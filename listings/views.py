@@ -1,10 +1,10 @@
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import render, redirect, get_object_or_404
-from .forms import PropertyPhotoUploadForm, PropertyForm, ProfileEditForm, ContactForm
+from .forms import PropertyPhotoUploadForm, PropertyForm, ProfileEditForm, ContactForm, PropertyUpdateForm
 from django.http import HttpResponse, Http404
 from PIL import Image, UnidentifiedImageError
-from .models import PriceRange, PropertyPhoto, Property, Profile, PropertyFeature, LocalResource, SearchLog
+from .models import PriceRange, PropertyPhoto, Property, Profile, PropertyFeature, LocalResource, SearchLog, Neighborhood, PropertyType, PropertyStatus
 from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.utils import timezone
@@ -28,10 +28,7 @@ from reportlab.platypus import (
     Table, TableStyle
 )
 # end print report imports
-
-
-
-
+from django.urls import reverse
 
 
 def home(request):
@@ -54,6 +51,7 @@ def home(request):
 
 
 def property_list(request):
+
     properties = (
         Property.objects
         .filter(property_removed_date__isnull=True)
@@ -64,27 +62,74 @@ def property_list(request):
         )
         .order_by('-property_listed_date')
     )
-    price_ranges = PriceRange.objects.all().order_by(
-        'price_range_minimum'
-    )
 
-    selected_price_range = request.GET.get('price_range', '')
+    search_option = request.GET.get('search_option', '')
 
-    if selected_price_range:
-        price_range = PriceRange.objects.filter(
-            price_range_id=selected_price_range
-        ).first() if selected_price_range.isdigit() else None
+    if search_option:
 
-        if price_range:
-            properties = properties.filter(
-                property_price__gte=price_range.price_range_minimum,
-                property_price__lte=price_range.price_range_maximum
-            )
+        # Search results must include only Available properties
+        properties = properties.filter(
+            property_status__property_status_name__iexact='Available'
+        )
+
+        try:
+            category, selected_id = search_option.split('_', 1)
+            selected_id = int(selected_id)
+        except (ValueError, TypeError):
+            category, selected_id = None, None
+
+        if category == 'price':
+
+            price_range = PriceRange.objects.filter(
+                price_range_id=selected_id
+            ).first()
+
+            if price_range:
+                properties = properties.filter(
+                    property_price__gte=price_range.price_range_minimum,
+                    property_price__lte=price_range.price_range_maximum
+                )
+
+                SearchLog.objects.create(
+                    price_range=price_range,
+                    search_log_timestamp=timezone.now()
+                )
+
+        elif category == 'type':
+
+            property_type = PropertyType.objects.filter(
+                property_type_id=selected_id
+            ).first()
+
+            if property_type:
+                properties = properties.filter(
+                    property_type=property_type
+                )
+
+                SearchLog.objects.create(
+                    property_type=property_type,
+                    search_log_timestamp=timezone.now()
+                )
+
+        elif category == 'neighborhood':
+
+            neighborhood = Neighborhood.objects.filter(
+                neighborhood_id=selected_id
+            ).first()
+
+            if neighborhood:
+                properties = properties.filter(
+                    neighborhood=neighborhood
+                )
+
+                SearchLog.objects.create(
+                    neighborhood=neighborhood,
+                    search_log_timestamp=timezone.now()
+                )
 
     return render(request, 'listings/property_list.html', {
         'properties': properties,
-        'price_ranges': price_ranges,
-        'selected_price_range': selected_price_range
+        'search_option': search_option,
     })
 
 def property_detail(request, property_id):
@@ -111,10 +156,72 @@ def property_detail(request, property_id):
         'feature__feature_name'
     )
 
+    profile =  Profile.objects.first()
+
+    if request.method == 'POST':
+        form = ContactForm(request.POST)
+
+        if form.is_valid():
+            if profile is None:
+                messages.error(
+                    request,
+                    "The realtor's contact information is unavailable."
+                )
+            else:
+                sender_name = form.cleaned_data['sender_name']
+                sender_email = form.cleaned_data['sender_email']
+                message = form.cleaned_data['message']
+
+                property_url = request.build_absolute_uri(
+                    reverse('property_detail', args=[property.property_id])
+                )
+
+                subject = (
+                    f"CK Real Estate - Property Inquiry from {sender_name}"
+                )
+
+                email_body = (
+                    f"Property: {property.property_address}\n"
+                    f"Property Link: {property_url}\n\n"
+                    f"Name: {sender_name}\n"
+                    f"Email: {sender_email}\n\n"
+                    f"Message:\n{message}"
+                )
+
+                email = EmailMessage(
+                    subject=subject,
+                    body=email_body,
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    to=[profile.profile_email],
+                    reply_to=[sender_email]
+                )
+
+                try:
+                    email.send(fail_silently=False)
+
+                except (SMTPException, OSError, BadHeaderError):
+                    messages.error(
+                        request,
+                        "Unable to send your email. Please try again later."
+                    )
+
+                else:
+                    messages.success(
+                        request,
+                        "Your property inquiry has been sent successfully."
+                    )
+                    return redirect(
+                        'property_detail',
+                        property_id=property.property_id
+                    )
+    else:
+        form = ContactForm()
+
     return render(request, 'listings/property_detail.html', {
         'property': property,
         'photos': photos,
-        'features': features
+        'features': features,
+        'form': form
     })
 
 @staff_member_required
@@ -130,7 +237,14 @@ def add_listing(request):
             photos = photo_form.cleaned_data['photos']
 
             with transaction.atomic():
-                property = form.save()
+                property = form.save(commit=False)
+
+                property.property_status = get_object_or_404(
+                    PropertyStatus,
+                    property_status_name='Available'
+                )
+
+                property.save()
 
                 # Only one property can be featured at a time
                 if property.property_is_featured:
@@ -157,7 +271,8 @@ def add_listing(request):
                         property_photo_order=index
                     )
 
-            return redirect('property_list')
+            messages.success(request, "Listing added successfully.")
+            return redirect('manage_listings')
     else:
         form = PropertyForm()
         photo_form = PropertyPhotoUploadForm()
@@ -169,17 +284,25 @@ def add_listing(request):
 
 @staff_member_required
 def update_listing(request, property_id):
+
     property = get_object_or_404(
         Property,
         property_id=property_id
     )
 
     if request.method == 'POST':
-        form = PropertyForm(request.POST, instance=property)
+        form = PropertyUpdateForm(request.POST, instance=property)
 
         if form.is_valid():
             with transaction.atomic():
-                property = form.save()
+
+                property = form.save(commit=False)
+
+                # Only Available properties can be featured
+                if property.property_status.property_status_name != 'Available':
+                    property.property_is_featured = False
+
+                property.save()
 
                 # Only one property can be featured at a time
                 if property.property_is_featured:
@@ -191,31 +314,15 @@ def update_listing(request, property_id):
                         property_is_featured=False
                     )
 
-                selected_features = form.cleaned_data['features']
-                selected_ids = [
-                    feature.pk for feature in selected_features
-                ]
-
-                # Remove features that were unchecked
-                PropertyFeature.objects.filter(
-                    property=property
-                ).exclude(
-                    feature_id__in=selected_ids
-                ).delete()
-
-                # Add newly selected features
-                for feature in selected_features:
-                    PropertyFeature.objects.get_or_create(
-                        property=property,
-                        feature=feature,
-                        defaults={
-                            'property_feature_value': 'Yes'
-                        }
-                    )
+            messages.success(
+                request,
+                "Listing updated successfully."
+            )
 
             return redirect('manage_listings')
+
     else:
-        form = PropertyForm(instance=property)
+        form = PropertyUpdateForm(instance=property)
 
     return render(request, 'listings/update_listing.html', {
         'form': form,
@@ -485,21 +592,24 @@ def generate_report(request):
     total_searches = searches.count()
 
     # Group searches by property type
-    property_types = searches.values(
+    property_types = searches.filter(
+    property_type__isnull=False).values(
         'property_type__property_type_name'
     ).annotate(
         total=Count('search_log_id')
     ).order_by('-total')
 
     # Group searches by neighborhood
-    neighborhoods = searches.values(
+    neighborhoods = searches.filter(
+    neighborhood__isnull=False).values(
         'neighborhood__neighborhood_name'
     ).annotate(
         total=Count('search_log_id')
     ).order_by('-total')
 
     # Group searches by price range
-    price_ranges = searches.values(
+    price_ranges = searches.filter(
+    price_range__isnull=False).values(
         'price_range__price_range_name'
     ).annotate(
         total=Count('search_log_id')
@@ -538,19 +648,22 @@ def download_monthly_report(request):
 
     total_searches = searches.count()
 
-    property_types = searches.values(
+    property_types = searches.filter(
+    property_type__isnull=False).values(
         'property_type__property_type_name'
     ).annotate(
         total=Count('search_log_id')
     ).order_by('-total')
 
-    neighborhoods = searches.values(
+    neighborhoods = searches.filter(
+    neighborhood__isnull=False).values(
         'neighborhood__neighborhood_name'
     ).annotate(
         total=Count('search_log_id')
     ).order_by('-total')
 
-    price_ranges = searches.values(
+    price_ranges = searches.filter(
+    price_range__isnull=False).values(
         'price_range__price_range_name'
     ).annotate(
         total=Count('search_log_id')
