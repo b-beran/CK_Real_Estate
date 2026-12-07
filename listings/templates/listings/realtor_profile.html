@@ -34,15 +34,6 @@
             <!-- Email Form -->
             <div class="realtor-email-box border border-2 p-3 mb-4">
 
-                {% if messages %}
-                    {% for message in messages %}
-                        <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-danger{% endif %}"
-                             role="alert">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                {% endif %}
-
                 <form method="POST">
                     {% csrf_token %}
 

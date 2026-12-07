@@ -502,6 +502,7 @@ def edit_realtor_profile(request):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Realtor profile updated successfully.")
             return redirect('realtor_profile')
 
     else:
