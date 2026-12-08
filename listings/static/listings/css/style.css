@@ -36,24 +36,6 @@ body {
     font-weight: bold;
     white-space: nowrap;
 }
-
-.signin-btn {
-    background-color: #d7b477;
-    color: #65796e;
-    border: none;
-    border-radius: 12px;
-    padding: 12px 35px;
-    text-decoration: none;
-    font-weight: bold;
-    font-size: 15px;
-}
-
-.signin-btn:hover {
-    background-color: #c8a361;
-    color: #304739;
-}
-
-
 /* Main layout */
 
 .page-layout {
@@ -223,22 +205,6 @@ body {
     border-color: #d7b477;
     box-shadow: 0 0 0 0.2rem rgba(215, 180, 119, 0.25);
 }
-
-.login-button {
-    background-color: #d7b477;
-    color: #304739;
-    border: none;
-    border-radius: 10px;
-    padding: 11px;
-    font-weight: bold;
-}
-
-.login-button:hover,
-.login-button:focus {
-    background-color: #c8a361;
-    color: #304739;
-}
-
 .login-back-link {
     color: #304739;
     text-decoration: none;
@@ -283,14 +249,26 @@ body {
 .realtor-contact-box .fw-bold {
     margin-top: 8px;
 }
-
-.realtor-send-btn {
+/* Consistent event image sizes */
+.event-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+}
+/* Common button style */
+.ck-btn {
     background-color: #d7b477;
     color: #304739;
     border: none;
+    border-radius: 10px;
+    padding: 10px 25px;
+    font-weight: bold;
+    text-decoration: none;
 }
 
-.realtor-send-btn:hover {
+.ck-btn:hover,
+.ck-btn:focus {
     background-color: #c8a361;
     color: #304739;
 }

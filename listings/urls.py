@@ -70,4 +70,10 @@ urlpatterns = [
         views.edit_realtor_profile,
         name='edit_realtor_profile'
     ),
+   path('omaha-events/', views.omaha_events, name='omaha_events'),
+   path('local-resource-image/<int:resource_id>/', views.local_resource_image, name='local_resource_image'),
+   path('monthly-report/', views.monthly_report, name='monthly_report'),
+   path('generate-report/', views.generate_report, name='generate_report'),
+   path( 'download-report/', views.download_monthly_report, name='download_report'
+),
 ]

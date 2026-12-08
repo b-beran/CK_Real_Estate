@@ -16,13 +16,13 @@
 
         {% if user.is_authenticated %}
 
-            <span class="signin-btn user-name">
+            <span class="btn ck-btn">
                 {{ user.first_name|default:user.username }}
             </span>
 
         {% else %}
 
-            <a href="{% url 'login' %}" class="signin-btn">
+            <a href="{% url 'login' %}" class="btn ck-btn">
                 Sign In
             </a>
 

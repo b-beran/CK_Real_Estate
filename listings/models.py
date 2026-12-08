@@ -227,6 +227,12 @@ class LocalResource(models.Model):
 
     local_resource_description = models.TextField()
 
+    local_resource_image = models.BinaryField(blank=True,null=True)
+
+    local_resource_schedule = models.CharField(max_length=150,blank=True,default='')
+
+    local_resource_location = models.CharField(max_length=255,blank=True,default='')
+
     def __str__(self):
         return self.local_resource_name
 

@@ -4,32 +4,44 @@
 {% block title %}{{ property.property_address }} | CK Real Estate{% endblock %}
 
 {% block content %}
-<div class="container py-4">
+<div class="container py-3">
 
-    <a href="{% url 'property_list' %}" class="text-decoration-none mb-4 d-inline-block">
-        &larr; Back to Houses for Sale
+    <!-- Back Link -->
+    <a href="{% url 'property_list' %}"
+        class="text-decoration-none d-inline-block mb-2">
+            &larr; Back to Houses for Sale
     </a>
 
-    <h2 class="mb-2">{{ property.property_address }}</h2>
+    <!-- Property Address -->
+    <h2 class="mb-2">
+        {{ property.property_address }}
+    </h2>
 
-    <p class="fs-3 fw-bold text-success mb-3">
-        ${{ property.property_price|floatformat:0|intcomma }}
-    </p>
+    <!-- Price and Status -->
+    <div class="d-flex align-items-center gap-3 mb-1">
+        <span class="fs-3 fw-bold text-success">
+            ${{ property.property_price|floatformat:0|intcomma }}
+        </span>
 
-    <!-- Property Status -->
-    <div class="mb-4">
         {% with status=property.property_status.property_status_name %}
-        {% if status == "Available" %}
-        <span class="badge bg-success">Available</span>
-        {% elif status == "Pending" %}
-        <span class="badge bg-warning text-dark">Pending</span>
-        {% elif status == "Sold" %}
-        <span class="badge bg-secondary">Sold</span>
-        {% else %}
-        <span class="badge bg-secondary">{{ status }}</span>
-        {% endif %}
+            {% if status == "Available" %}
+                <span class="badge bg-success fs-6 px-3 py-2">Available</span>
+            {% elif status == "Pending" %}
+                <span class="badge bg-warning text-dark fs-6 px-3 py-2">Pending</span>
+            {% elif status == "Sold" %}
+                <span class="badge bg-secondary fs-6 px-3 py-2">Sold</span>
+            {% else %}
+                <span class="badge bg-secondary fs-6 px-3 py-2">{{ status }}</span>
+            {% endif %}
         {% endwith %}
+
     </div>
+
+    <!-- Listed Date -->
+    <p class="text-muted small mb-3">
+        <i class="fa-regular fa-calendar-days me-2"></i>
+        Listed {{ property.property_listed_date|date:"F j, Y" }}
+    </p>
 
     <!-- Property Photos -->
     <div class="row g-3 mb-4">
@@ -55,22 +67,27 @@
 
             <div class="row g-3">
                 <div class="col-md-4">
+                    <i class="fa-solid fa-bed text-success me-2"></i>
                     <strong>Bedrooms:</strong>
                     {{ property.property_bedrooms }}
                 </div>
                 <div class="col-md-4">
+                    <i class="fa-solid fa-bath text-success me-2"></i>
                     <strong>Bathrooms:</strong>
                     {{ property.property_bathrooms }}
                 </div>
                 <div class="col-md-4">
+                    <i class="fa-solid fa-car text-success me-2"></i>
                     <strong>Garage Spaces:</strong>
                     {{ property.property_garage_spaces }}
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
+                   <i class="fa-solid fa-house text-success me-2"></i>
                     <strong>Property Type:</strong>
                     {{ property.property_type.property_type_name }}
                 </div>
                 <div class="col-md-6">
+                    <i class="fa-solid fa-location-dot text-success me-2"></i>
                     <strong>Neighborhood:</strong>
                     {{ property.neighborhood.neighborhood_name }}
                 </div>
@@ -108,5 +125,151 @@
         </div>
     </div>
 
+    <!-- Contact the Realtor -->
+<div class="text-end mt-4 mb-3">
+
+    <p class="text-muted mb-2">
+        Interested in this property?
+    </p>
+
+    <button type="button"
+            class="btn ck-btn"
+            data-bs-toggle="modal"
+            data-bs-target="#contactRealtorModal">
+        <i class="fa-regular fa-envelope me-2"></i>
+     Contact the Realtor
+    </button>
+
 </div>
+
+</div>
+<!-- Contact Realtor Modal -->
+<div class="modal fade"
+     id="contactRealtorModal"
+     tabindex="-1"
+     aria-labelledby="contactRealtorModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background-color: #f3f0e7;">
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h5 class="modal-title"
+                    id="contactRealtorModalLabel"
+                    style="color: #314737;">
+                    Contact the Realtor
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <!-- Contact Form -->
+            <form method="POST"
+                  action="{% url 'property_detail' property.property_id %}">
+
+                {% csrf_token %}
+
+                <div class="modal-body">
+
+                    <p class="small mb-3" style="color: #526b5b;">
+                        Inquiry about:
+                        <strong>{{ property.property_address }}</strong>
+                    </p>
+
+                    <!-- Name -->
+                    <div class="mb-3">
+                        <label for="id_sender_name"
+                               class="form-label fw-semibold"
+                               style="color: #526b5b;">
+                            Name:
+                        </label>
+
+                        <input type="text"
+                               name="sender_name"
+                               id="id_sender_name"
+                               class="form-control"
+                               placeholder="Enter your name"
+                               value="{{ form.sender_name.value|default_if_none:'' }}"
+                               maxlength="150"
+                               required>
+
+                        {{ form.sender_name.errors }}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="id_sender_email"
+                               class="form-label fw-semibold"
+                               style="color: #526b5b;">
+                            From:
+                        </label>
+
+                        <input type="email"
+                               name="sender_email"
+                               id="id_sender_email"
+                               class="form-control"
+                               placeholder="Enter your email address"
+                               value="{{ form.sender_email.value|default_if_none:'' }}"
+                               required>
+
+                        {{ form.sender_email.errors }}
+                    </div>
+
+                    <!-- Message -->
+                    <div class="mb-3">
+                        <label for="id_message"
+                               class="form-label fw-semibold"
+                               style="color: #526b5b;">
+                            Message:
+                        </label>
+
+                        <textarea name="message"
+                                  id="id_message"
+                                  class="form-control"
+                                  rows="5"
+                                  placeholder="Email message"
+                                  required>{{ form.message.value|default_if_none:'' }}</textarea>
+
+                        {{ form.message.errors }}
+                    </div>
+
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn ck-btn"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="btn ck-btn">
+                        Send Inquiry
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% if form.errors %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = new bootstrap.Modal(
+            document.getElementById('contactRealtorModal')
+        );
+        modal.show();
+    });
+</script>
+{% endif %}
 {% endblock %}

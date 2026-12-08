@@ -16,7 +16,7 @@
             Edit Realtor Profile
         </a>
 
-        <a href="#" class="sidebar-link">
+        <a href="{% url 'monthly_report'  %}" class="sidebar-link" %}" >
             Reports
         </a>
 
@@ -32,9 +32,85 @@
 
         <!-- Visitor Menu -->
 
-        <a href="#" class="sidebar-link">
-            Search for Homes
-        </a>
+        <!-- Expandable Search for Homes -->
+        <button type="button"
+                class="sidebar-link"
+                data-bs-toggle="collapse"
+                data-bs-target="#searchOptions"
+                aria-expanded="false"
+                aria-controls="searchOptions"
+                style="width: 100%; text-align: left; border: none; cursor: pointer;">
+            Search for Homes &nbsp; &nbsp;
+            <span class="float-end">&#9660;</span>
+        </button>
+
+        <div class="collapse" id="searchOptions">
+    <form method="get" action="{% url 'property_list' %}" class="p-3">
+
+        <!-- Price Range -->
+        <h6 class="fw-bold">Price Range</h6>
+        <div class="mb-3 overflow-auto" style="max-height: 130px;">
+            {% for range in search_price_ranges %}
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="search_option"
+                           id="price_{{ range.price_range_id }}"
+                           value="price_{{ range.price_range_id }}">
+
+                    <label class="form-check-label"
+                           for="price_{{ range.price_range_id }}">
+                        {{ range.price_range_name }}
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Property Type -->
+        <h6 class="fw-bold">Property Type</h6>
+        <div class="mb-3 overflow-auto" style="max-height: 130px;">
+            {% for type in search_property_types %}
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="search_option"
+                           id="type_{{ type.property_type_id }}"
+                           value="type_{{ type.property_type_id }}">
+
+                    <label class="form-check-label"
+                           for="type_{{ type.property_type_id }}">
+                        {{ type.property_type_name }}
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Neighborhood -->
+        <h6 class="fw-bold">Neighborhood</h6>
+        <div class="mb-3 overflow-auto" style="max-height: 130px;">
+            {% for neighborhood in search_neighborhoods %}
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="search_option"
+                           id="neighborhood_{{ neighborhood.neighborhood_id }}"
+                           value="neighborhood_{{ neighborhood.neighborhood_id }}">
+
+                    <label class="form-check-label"
+                           for="neighborhood_{{ neighborhood.neighborhood_id }}">
+                        {{ neighborhood.neighborhood_name }}
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Search Button -->
+        <button type="submit" class="btn ck-btn w-100">
+            Search
+        </button>
+
+    </form>
+</div>
 
         <a href="{% url 'property_list' %}" class="sidebar-link">
             Houses for Sale
@@ -44,7 +120,7 @@
             Meet the Realtor
         </a>
 
-        <a href="#" class="sidebar-link">
+        <a href="{% url 'omaha_events' %}" class="sidebar-link">
             Events in the Omaha Area
         </a>
 
