@@ -57,7 +57,49 @@ class PropertyForm(forms.ModelForm):
                     self.fields['features'].initial = Feature.objects.filter(
                         propertyfeature__property=self.instance
                     )
+        for field_name, field in self.fields.items():
+            if field_name in self.errors:
+                field.widget.attrs['class'] += ' is-invalid'
 
+    def clean_property_price(self):
+        price = self.cleaned_data['property_price']
+
+        if price <= 0:
+            raise forms.ValidationError(
+                "Property price must be greater than zero."
+            )
+
+        return price
+
+    def clean_property_bedrooms(self):
+        bedrooms = self.cleaned_data['property_bedrooms']
+
+        if bedrooms < 0:
+            raise forms.ValidationError(
+                "Bedrooms cannot be negative."
+            )
+
+        return bedrooms
+
+    def clean_property_bathrooms(self):
+        bathrooms = self.cleaned_data['property_bathrooms']
+
+        if bathrooms < 0:
+            raise forms.ValidationError(
+                "Bathrooms cannot be negative."
+            )
+
+        return bathrooms
+
+    def clean_property_garage_spaces(self):
+        garage_spaces = self.cleaned_data['property_garage_spaces']
+
+        if garage_spaces < 0:
+            raise forms.ValidationError(
+                "Garage spaces cannot be negative."
+            )
+
+        return garage_spaces
 
 class MultiplePhotoInput(forms.ClearableFileInput):
     allow_multiple_selected = True
