@@ -1,6 +1,6 @@
 from .models import Property, Profile, Feature
 from django import forms
-
+import re
 class PropertyForm(forms.ModelForm):
     features = forms.ModelMultipleChoiceField(
     queryset=Feature.objects.all().order_by('feature_name'),
@@ -122,6 +122,16 @@ class PropertyPhotoUploadForm(forms.Form):
         return photos
 
 class ProfileEditForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        for field_name, field in self.fields.items():
+            field.widget.attrs['class'] = 'form-control'
+
+            if field_name in self.errors:
+                field.widget.attrs['class'] += ' is-invalid'
+
     portrait_upload = forms.ImageField(
         required=False,
         label="Upload New Photograph"
@@ -130,8 +140,6 @@ class ProfileEditForm(forms.ModelForm):
         model = Profile
 
         fields = [
-            'profile_first_name',
-            'profile_last_name',
             'profile_biography',
             'profile_office_address',
             'profile_phone',
@@ -155,6 +163,32 @@ class ProfileEditForm(forms.ModelForm):
                 'class': 'form-control'
             }),
         }
+
+    def clean_profile_phone(self):
+        phone = self.cleaned_data['profile_phone'].strip()
+
+        if not re.fullmatch(r'[0-9]{3}-[0-9]{3}-[0-9]{4}', phone):
+            raise forms.ValidationError(
+                "Phone number must be in the format 402-555-1234."
+            )
+
+        return phone
+
+    def clean_portrait_upload(self):
+        photo = self.cleaned_data.get('portrait_upload')
+
+        if photo:
+            if photo.size > 2 * 1024 * 1024:
+                raise forms.ValidationError(
+                    "Photograph must be 2 MB or smaller."
+                )
+
+            if photo.image.format not in ('JPEG', 'PNG', 'WEBP'):
+                raise forms.ValidationError(
+                    "Only JPEG, PNG, and WebP images are allowed."
+                )
+
+        return photo
 
     def save(self, commit=True):
         profile = super().save(commit=False)
