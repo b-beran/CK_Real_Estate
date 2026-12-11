@@ -17,6 +17,13 @@
 
                 {% csrf_token %}
 
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Realtor Name</label>
+                    <p class="form-control-plaintext">
+                        {{ profile.profile_first_name }}
+                        {{ profile.profile_last_name }}
+                    </p>
+                </div>
                 {% for field in form %}
 
                     <div class="mb-3">
@@ -27,12 +34,22 @@
                         </label>
 
                         {{ field }}
-
-                        {% if field.errors %}
-                            <div class="text-danger small mt-1">
-                                {{ field.errors }}
+                        {% if field.name == 'profile_phone' %}
+                            <div class="form-text">
+                                Required format: XXX-XXX-XXXX (e.g., 402-555-1234)
                             </div>
                         {% endif %}
+                        {% if field.name == 'portrait_upload' %}
+                            <div class="form-text">
+                                Allowed formats: JPEG, PNG, WebP. Maximum size: 2 MB.
+                            </div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
 
                     </div>
 

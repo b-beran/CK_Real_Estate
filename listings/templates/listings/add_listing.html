@@ -1,3 +1,4 @@
+
 {% extends 'listings/base.html' %}
 
 {% block title %}Add Listing | CK Real Estate{% endblock %}
@@ -13,11 +14,11 @@
             <form method="post" enctype="multipart/form-data">
                 {% csrf_token %}
 
-                {% if form.non_field_errors %}
-                <div class="alert alert-danger">
-                    {{ form.non_field_errors }}
-                </div>
-                {% endif %}
+                {% for error in form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ error }}
+                    </div>
+                {% endfor %}
 
                 <div class="row g-4">
 
@@ -27,7 +28,9 @@
                             Address
                         </label>
                         {{ form.property_address }}
-                        {{ form.property_address.errors }}
+                        {% for error in form.property_address.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
                     <!-- Price -->
@@ -36,7 +39,9 @@
                             Price
                         </label>
                         {{ form.property_price }}
-                        {{ form.property_price.errors }}
+                        {% for error in form.property_price.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
                     <!-- Property Type -->
@@ -45,7 +50,9 @@
                             Property Type
                         </label>
                         {{ form.property_type }}
-                        {{ form.property_type.errors }}
+                        {% for error in form.property_type.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
                     <!-- Neighborhood -->
@@ -54,9 +61,10 @@
                             Neighborhood
                         </label>
                         {{ form.neighborhood }}
-                        {{ form.neighborhood.errors }}
+                        {% for error in form.neighborhood.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
-
 
                     <!-- Description -->
                     <div class="col-12">
@@ -64,7 +72,9 @@
                             Description
                         </label>
                         {{ form.property_description }}
-                        {{ form.property_description.errors }}
+                        {% for error in form.property_description.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
                     <!-- Bedrooms -->
@@ -73,7 +83,9 @@
                             Bedrooms
                         </label>
                         {{ form.property_bedrooms }}
-                        {{ form.property_bedrooms.errors }}
+                        {% for error in form.property_bedrooms.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
                     <!-- Bathrooms -->
@@ -82,7 +94,9 @@
                             Bathrooms
                         </label>
                         {{ form.property_bathrooms }}
-                        {{ form.property_bathrooms.errors }}
+                        {% for error in form.property_bathrooms.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
                     <!-- Garage -->
@@ -91,7 +105,9 @@
                             Garage Spaces
                         </label>
                         {{ form.property_garage_spaces }}
-                        {{ form.property_garage_spaces.errors }}
+                        {% for error in form.property_garage_spaces.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
                     <!-- Property Features -->
@@ -102,24 +118,21 @@
 
                         <div class="row g-2">
                             {% for checkbox in form.features %}
-                            <div class="col-md-4 col-sm-6">
-                                <div class="form-check">
-                                    {{ checkbox.tag }}
-                                    <label class="form-check-label" for="{{ checkbox.id_for_label }}">
-                                        {{ checkbox.choice_label }}
-                                    </label>
+                                <div class="col-md-4 col-sm-6">
+                                    <div class="form-check">
+                                        {{ checkbox.tag }}
+                                        <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                            {{ checkbox.choice_label }}
+                                        </label>
+                                    </div>
                                 </div>
-                            </div>
                             {% endfor %}
                         </div>
 
-                        {% if form.features.errors %}
-                        <div class="text-danger small mt-2">
-                            {{ form.features.errors }}
-                        </div>
-                        {% endif %}
+                        {% for error in form.features.errors %}
+                            <div class="text-danger small mt-2">{{ error }}</div>
+                        {% endfor %}
                     </div>
-
 
                     <!-- Listed Date -->
                     <div class="col-md-6">
@@ -127,7 +140,9 @@
                             Listed Date
                         </label>
                         {{ form.property_listed_date }}
-                        {{ form.property_listed_date.errors }}
+                        {% for error in form.property_listed_date.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
                     <!-- Featured -->
@@ -138,7 +153,9 @@
                                 Featured Property
                             </label>
                         </div>
-                        {{ form.property_is_featured.errors }}
+                        {% for error in form.property_is_featured.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
                     <!-- Property Photos -->
@@ -147,32 +164,34 @@
                             Pictures
                         </label>
 
-                        <input type="file" name="photos" id="id_photos" class="form-control"
-                            accept="image/jpeg,image/png,image/webp" multiple required>
+                        <input type="file"
+                               name="photos"
+                               id="id_photos"
+                               class="form-control {% if photo_form.photos.errors %}is-invalid{% endif %}"
+                               accept="image/jpeg,image/png,image/webp"
+                               multiple
+                               required>
 
                         <div class="form-text">
                             Upload at least 4 photos and up to 10 photos
                             (JPEG, PNG, or WebP). Maximum 5 MB per photo.
                         </div>
 
-                        {% if photo_form.photos.errors %}
-                        <div class="text-danger small mt-2">
-                            {{ photo_form.photos.errors }}
-                        </div>
-                        {% endif %}
+                        {% for error in photo_form.photos.errors %}
+                            <div class="text-danger small mt-2">{{ error }}</div>
+                        {% endfor %}
                     </div>
+
                 </div>
 
-            <div class="d-flex justify-content-center gap-3 mt-5">
-                <a href="{% url 'home' %}"
-                   class="btn ck-btn">
-                    Cancel
-                </a>
-                <button type="submit" class="btn ck-btn">
-                    Create Listing
-                </button>
-            </div>
-
+                <div class="d-flex justify-content-center gap-3 mt-5">
+                    <a href="{% url 'home' %}" class="btn ck-btn">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn ck-btn">
+                        Create Listing
+                    </button>
+                </div>
 
             </form>
 
