@@ -404,10 +404,7 @@ def manage_listings(request):
 
 
 def realtor_profile(request):
-    profile = Profile.objects.filter(
-        profile_first_name="Carlos",
-        profile_last_name="Kosala"
-    ).first()
+    profile = Profile.objects.first()
 
     if request.method == 'POST':
         form = ContactForm(request.POST)
@@ -483,11 +480,7 @@ def realtor_photo(request, profile_id):
 
 @staff_member_required(login_url='/listings/login/')
 def edit_realtor_profile(request):
-
-    profile = Profile.objects.filter(
-        profile_first_name="Carlos",
-        profile_last_name="Kosala"
-    ).first()
+    profile = Profile.objects.first()
 
     if profile is None:
         return redirect('realtor_profile')
